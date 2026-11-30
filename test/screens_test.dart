@@ -630,6 +630,10 @@ void main() {
       expect(find.text('DTG'), findsOneWidget);
       expect(find.text('XTK'), findsOneWidget);
       expect(find.text('X-Plane records this automatically'), findsOneWidget);
+      // 3500 ft, ~22 NM to go: pattern altitude 1525 ft needs ~6 NM.
+      expect(find.text('Descent'), findsOneWidget);
+      expect(find.text('TOD'), findsOneWidget);
+      expect(find.text('1500 ft'), findsOneWidget);
 
       final list = find
           .descendant(

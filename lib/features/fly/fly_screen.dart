@@ -373,6 +373,16 @@ class _CurrentLegCard extends StatelessWidget {
             },
           ),
           LiveLegValues(from: kb.waypoints[legIndex], to: to),
+          if (kb.destinationElevationFt case final elevation?)
+            LiveDescent(
+              from: kb.waypoints[legIndex],
+              to: to,
+              afterLegNm: kb.navlog!.legs
+                  .skip(legIndex + 1)
+                  .fold(0.0, (sum, l) => sum + l.distanceNm),
+              ifr: kb.flight!.rules == FlightRules.ifr,
+              destinationElevationFt: elevation,
+            ),
           if (to.notes.isNotEmpty) ...[
             const SizedBox(height: 12),
             Text(to.notes, style: theme.textTheme.bodyMedium),

@@ -3252,6 +3252,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transponder {code}'**
   String clearanceSquawkSet(String code);
+
+  /// No description provided for @descentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Descent'**
+  String get descentTitle;
+
+  /// No description provided for @descentNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Top of descent reached – descend now'**
+  String get descentNow;
+
+  /// No description provided for @descentHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Too high – descend more steeply'**
+  String get descentHigh;
+
+  /// No description provided for @descentIn.
+  ///
+  /// In en, this message translates to:
+  /// **'TOD in'**
+  String get descentIn;
+
+  /// No description provided for @descentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get descentRequired;
+
+  /// No description provided for @descentTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get descentTarget;
+
+  /// No description provided for @descentTargetVfr.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern altitude (field + 1000 ft) 3 NM before the field, on a 3° path.'**
+  String get descentTargetVfr;
+
+  /// No description provided for @descentTargetIfr.
+  ///
+  /// In en, this message translates to:
+  /// **'3000 ft above the field 10 NM out, on a 3° path.'**
+  String get descentTargetIfr;
 }
 
 class _AppLocalizationsDelegate

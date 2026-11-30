@@ -1746,4 +1746,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String clearanceSquawkSet(String code) {
     return 'Transponder $code';
   }
+
+  @override
+  String get descentTitle => 'Descent';
+
+  @override
+  String get descentNow => 'Top of descent reached – descend now';
+
+  @override
+  String get descentHigh => 'Too high – descend more steeply';
+
+  @override
+  String get descentIn => 'TOD in';
+
+  @override
+  String get descentRequired => 'Required';
+
+  @override
+  String get descentTarget => 'Target';
+
+  @override
+  String get descentTargetVfr =>
+      'Pattern altitude (field + 1000 ft) 3 NM before the field, on a 3° path.';
+
+  @override
+  String get descentTargetIfr =>
+      '3000 ft above the field 10 NM out, on a 3° path.';
 }

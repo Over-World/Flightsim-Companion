@@ -3,12 +3,14 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/descent.dart';
 import '../../core/flight_tracking.dart';
 import '../../core/settings.dart';
 import '../../core/theme.dart';
 import '../../data/db/database.dart';
 import '../../data/sim/sim_snapshot.dart';
 import '../../l10n/app_localizations.dart';
+import '../../widgets/ticking.dart';
 import 'sim_controller.dart';
 
 /// `119.150`, `114.20` or `386` depending on the band.
@@ -316,6 +318,130 @@ class LiveLegValues extends StatelessWidget {
                 color: xt.abs() > 2 ? theme.colorScheme.error : null,
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Live descent planning: distance and time to the top of descent, the
+/// vertical speed for a 3° path and the one needed from here.
+class LiveDescent extends StatelessWidget {
+  const LiveDescent({
+    super.key,
+    required this.from,
+    required this.to,
+    required this.afterLegNm,
+    required this.ifr,
+    required this.destinationElevationFt,
+  });
+
+  final FlightWaypoint from;
+  final FlightWaypoint to;
+
+  /// Route distance from [to] to the destination.
+  final double afterLegNm;
+  final bool ifr;
+  final double destinationElevationFt;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.watch<SimController>().snapshot;
+    if (s == null || !s.hasPosition || s.onGround) {
+      return const SizedBox.shrink();
+    }
+    final alt = s.altitudeFt, gs = s.groundSpeedKt;
+    if (alt == null || gs == null || gs < 30) return const SizedBox.shrink();
+    final target = DescentTarget.forFlight(
+      ifr: ifr,
+      destinationElevationFt: destinationElevationFt,
+    );
+    final p = legProgress(
+      from: (from.latitude, from.longitude),
+      to: (to.latitude, to.longitude),
+      lat: s.latitude!,
+      lon: s.longitude!,
+    );
+    final plan = DescentPlan.compute(
+      altitudeFt: alt,
+      target: target,
+      remainingNm: p.distanceToGoNm + afterLegNm,
+      groundSpeedKt: gs,
+    );
+    if (plan == null) return const SizedBox.shrink();
+
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final style = monoStyle(context, base: theme.textTheme.titleLarge);
+    final state = plan.state;
+    final color = switch (state) {
+      DescentState.cruise => null,
+      DescentState.descend => theme.colorScheme.primary,
+      DescentState.high => theme.colorScheme.error,
+    };
+    Widget value(String label, String v, {Color? color}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(label, style: theme.textTheme.labelMedium),
+        Text(v, style: style.copyWith(color: color)),
+      ],
+    );
+    String fpm(double v) => '−${(v / 10).round() * 10}';
+    final ttod = plan.timeToTod;
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.flight_land,
+                size: 16,
+                color: color ?? theme.colorScheme.primary,
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  switch (state) {
+                    DescentState.cruise => l10n.descentTitle,
+                    DescentState.descend => l10n.descentNow,
+                    DescentState.high => l10n.descentHigh,
+                  },
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: color ?? theme.colorScheme.primary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 32,
+            runSpacing: 12,
+            children: [
+              if (state == DescentState.cruise) ...[
+                value('TOD', '${plan.distanceToTodNm.toStringAsFixed(0)} NM'),
+                value(l10n.descentIn, ttod == null ? '–' : formatClock(ttod)),
+                value('3°', '${fpm(plan.pathVerticalSpeed)} fpm'),
+              ] else
+                value(
+                  l10n.descentRequired,
+                  '${fpm(plan.requiredVerticalSpeed)} fpm',
+                  color: color,
+                ),
+              value(
+                l10n.descentTarget,
+                '${(target.altitudeFt / 100).round() * 100} ft',
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            ifr ? l10n.descentTargetIfr : l10n.descentTargetVfr,
+            style: theme.textTheme.bodySmall,
           ),
         ],
       ),

@@ -71,6 +71,19 @@ class KneeboardController extends ChangeNotifier {
   List<FrequencyGroup> frequencies = const [];
   String? _frequencyKey;
 
+  /// From the navdata; `null` without the destination in it.
+  int? _destinationElevationFt;
+
+  /// Field elevation of the destination, for descent planning. Without it
+  /// in the navdata, an imported OFP's last waypoint altitude (the field
+  /// elevation there; app-planned flights have the cruise altitude).
+  double? get destinationElevationFt {
+    if (_destinationElevationFt case final e?) return e.toDouble();
+    final d = data;
+    if (d == null || d.ofp == null) return null;
+    return d.waypoints.lastOrNull?.altitudeFt?.toDouble();
+  }
+
   // General-purpose stopwatch, independent of the flight.
   DateTime? _stopwatchStartedAt;
   Duration _stopwatchAccumulated = Duration.zero;
@@ -101,6 +114,7 @@ class KneeboardController extends ChangeNotifier {
     navlog = null;
     frequencies = const [];
     _frequencyKey = null;
+    _destinationElevationFt = null;
     notifyListeners();
     if (f != null && f.status == FlightStatus.active) {
       await _flights.updateFlight(
@@ -183,7 +197,9 @@ class KneeboardController extends ChangeNotifier {
         await airport(f.destinationIdent, 'dest'),
       await airport(f.alternateIdent, 'altn'),
     ];
+    final destination = await _navdata.airportByIdent(f.destinationIdent);
     if (key != _frequencyKey) return;
+    _destinationElevationFt = destination?.elevationFt;
     frequencies = groups.nonNulls.toList();
     notifyListeners();
   }

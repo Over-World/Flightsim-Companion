@@ -942,5 +942,13 @@
         "type": "String"
       }
     }
-  }
+  },
+  "descentTitle": "Descent",
+  "descentNow": "Top of descent reached – descend now",
+  "descentHigh": "Too high – descend more steeply",
+  "descentIn": "TOD in",
+  "descentRequired": "Required",
+  "descentTarget": "Target",
+  "descentTargetVfr": "Pattern altitude (field + 1000 ft) 3 NM before the field, on a 3° path.",
+  "descentTargetIfr": "3000 ft above the field 10 NM out, on a 3° path."
 }

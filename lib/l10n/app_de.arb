@@ -524,5 +524,13 @@
   "clearanceSquawk": "Transpondercode",
   "clearanceReadback": "Readback",
   "clearanceSetSquawk": "{code} setzen",
-  "clearanceSquawkSet": "Transponder {code}"
+  "clearanceSquawkSet": "Transponder {code}",
+  "descentTitle": "Sinkflug",
+  "descentNow": "Sinkflugpunkt erreicht – jetzt sinken",
+  "descentHigh": "Zu hoch – steiler sinken",
+  "descentIn": "TOD in",
+  "descentRequired": "Nötig",
+  "descentTarget": "Ziel",
+  "descentTargetVfr": "Platzrundenhöhe (Platz + 1000 ft) 3 NM vor dem Platz, auf einem 3°-Pfad.",
+  "descentTargetIfr": "3000 ft über dem Platz 10 NM davor, auf einem 3°-Pfad."
 }

@@ -87,6 +87,7 @@ class SimController extends ChangeNotifier {
   String? _target;
   SimSnapshot? _snapshot;
   DateTime _lastNotify = DateTime(0);
+  Timer? _notifyTimer;
   var _generation = 0;
   bool _disposed = false;
 
@@ -168,12 +169,21 @@ class SimController extends ChangeNotifier {
   void _onSnapshot(SimSnapshot s) {
     _snapshot = s;
     _snapshots.add(s);
-    // Widgets don't need 10 Hz.
-    final now = DateTime.now();
-    if (now.difference(_lastNotify).inMilliseconds >= 250) {
-      _lastNotify = now;
-      notifyListeners();
+    // Widgets don't need 10 Hz: at most every 250 ms, but the last
+    // snapshot always gets through (X-Plane goes quiet when paused).
+    final wait = 250 - DateTime.now().difference(_lastNotify).inMilliseconds;
+    if (wait <= 0) {
+      _notifyNow();
+    } else {
+      _notifyTimer ??= Timer(Duration(milliseconds: wait), _notifyNow);
     }
+  }
+
+  void _notifyNow() {
+    _notifyTimer?.cancel();
+    _notifyTimer = null;
+    _lastNotify = DateTime.now();
+    notifyListeners();
   }
 
   void _set(SimStatus s) {
@@ -205,6 +215,7 @@ class SimController extends ChangeNotifier {
     _disposed = true;
     _generation++;
     _retry?.cancel();
+    _notifyTimer?.cancel();
     _settings.removeListener(_onSettings);
     _drop();
     _snapshots.close();

@@ -1745,4 +1745,30 @@ class AppLocalizationsDe extends AppLocalizations {
   String clearanceSquawkSet(String code) {
     return 'Transponder $code';
   }
+
+  @override
+  String get descentTitle => 'Sinkflug';
+
+  @override
+  String get descentNow => 'Sinkflugpunkt erreicht – jetzt sinken';
+
+  @override
+  String get descentHigh => 'Zu hoch – steiler sinken';
+
+  @override
+  String get descentIn => 'TOD in';
+
+  @override
+  String get descentRequired => 'Nötig';
+
+  @override
+  String get descentTarget => 'Ziel';
+
+  @override
+  String get descentTargetVfr =>
+      'Platzrundenhöhe (Platz + 1000 ft) 3 NM vor dem Platz, auf einem 3°-Pfad.';
+
+  @override
+  String get descentTargetIfr =>
+      '3000 ft über dem Platz 10 NM davor, auf einem 3°-Pfad.';
 }
