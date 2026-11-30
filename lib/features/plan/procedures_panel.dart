@@ -9,6 +9,7 @@ import '../../core/settings.dart';
 import '../../core/theme.dart';
 import '../../data/db/database.dart';
 import '../../data/procedures/procedure_repository.dart';
+import '../../data/sim/bridge_token_store.dart';
 import '../../data/repositories/flight_repository.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -51,6 +52,8 @@ class _ProcedureLoaderState extends State<ProcedureLoader> {
   Future<void> _load({required bool refresh}) async {
     final repo = context.read<ProcedureRepository>();
     final settings = context.read<SettingsController>();
+    final token = await context.read<BridgeTokenStore>().read();
+    if (!mounted) return;
     final airports = widget.airports.toSet();
     setState(() {
       for (final a in airports) {
@@ -62,8 +65,9 @@ class _ProcedureLoaderState extends State<ProcedureLoader> {
         repo
             .load(
               a,
-              host: settings.simHost,
-              port: settings.procedurePort,
+              host: settings.bridgeHost,
+              port: settings.bridgePort,
+              token: token,
               refresh: refresh,
             )
             .then(
@@ -324,6 +328,8 @@ class _ErrorText extends StatelessWidget {
         Text(switch (e) {
           ProcedureError.noHost => l10n.proceduresNoHost,
           ProcedureError.unreachable => l10n.proceduresUnreachable,
+          ProcedureError.unauthorized => l10n.simUnpairedHint,
+          ProcedureError.noData => l10n.proceduresNoData,
           ProcedureError.notFound => l10n.proceduresNotFound,
         }),
         if (e != ProcedureError.notFound)

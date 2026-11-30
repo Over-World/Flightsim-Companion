@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The X-Plane web API is plain HTTP on the local network (user-entered IP),
-     so cleartext must be allowed. All internet services use HTTPS. -->
+<!-- The desktop bridge is plain HTTP/WebSocket on the local network (access
+     is protected by the pairing token), so cleartext must be allowed. All
+     internet services use HTTPS. -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="true">
         <trust-anchors>

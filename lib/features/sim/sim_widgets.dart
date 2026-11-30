@@ -20,15 +20,29 @@ String formatKhz(int khz) => switch (khz) {
   _ => '$khz',
 };
 
-String simStatusLabel(AppLocalizations l10n, SimStatus s) => switch (s) {
-  SimStatus.off => l10n.simStatusOff,
-  SimStatus.connecting => l10n.simStatusConnecting,
-  SimStatus.waitingForFlight => l10n.simStatusWaitingForFlight,
-  SimStatus.connected => l10n.simStatusConnected,
-  SimStatus.unreachable => l10n.simStatusUnreachable,
-};
+/// "Connected · X-Plane 12.4.4", "Bridge reachable, no simulator", …
+String simStatusText(AppLocalizations l10n, SimController sim) {
+  final s = sim.simStatus;
+  final simName = switch (s?.sim) {
+    SimKind.flightgear => 'FlightGear',
+    SimKind.msfs => 'MSFS',
+    SimKind.xplane => 'X-Plane',
+    null => '',
+  };
+  return switch (sim.status) {
+    SimStatus.off => l10n.simStatusOff,
+    SimStatus.connecting => l10n.simStatusConnecting,
+    SimStatus.unreachable => l10n.simStatusUnreachable,
+    SimStatus.unpaired => l10n.simStatusUnpaired,
+    SimStatus.noSim => l10n.simStatusNoSim,
+    SimStatus.waitingForFlight => l10n.simStatusWaitingForFlight(simName),
+    SimStatus.connected => l10n.simStatusConnectedTo(
+      [simName, ?s?.simVersion].join(' ').trim(),
+    ),
+  };
+}
 
-/// App bar button showing the X-Plane connection; opens its details.
+/// App bar button showing the simulator connection; opens its details.
 class SimStatusButton extends StatelessWidget {
   const SimStatusButton({super.key});
 
@@ -40,11 +54,12 @@ class SimStatusButton extends StatelessWidget {
     final (icon, color) = switch (sim.status) {
       SimStatus.connected => (Icons.link, scheme.primary),
       SimStatus.off => (Icons.link_off, scheme.onSurfaceVariant),
-      SimStatus.unreachable => (Icons.link_off, scheme.error),
+      SimStatus.unreachable ||
+      SimStatus.unpaired => (Icons.link_off, scheme.error),
       _ => (Icons.sync, scheme.onSurfaceVariant),
     };
     return IconButton(
-      tooltip: 'X-Plane: ${simStatusLabel(l10n, sim.status)}',
+      tooltip: simStatusText(l10n, sim),
       icon: Icon(icon, color: color),
       onPressed: () => showModalBottomSheet<void>(
         context: context,
@@ -64,7 +79,13 @@ class _SimSheet extends StatelessWidget {
     final sim = context.watch<SimController>();
     final settings = context.watch<SettingsController>();
     final theme = Theme.of(context);
-    final host = settings.simHost;
+    final hint = switch (sim.status) {
+      SimStatus.unreachable => l10n.simUnreachableHint,
+      SimStatus.unpaired => l10n.simUnpairedHint,
+      SimStatus.noSim => l10n.simNoSimHint,
+      SimStatus.off when !settings.isPaired => l10n.bridgeNotPaired,
+      _ => null,
+    };
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -72,29 +93,27 @@ class _SimSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('X-Plane', style: theme.textTheme.titleLarge),
+            Text(l10n.settingsSimulator, style: theme.textTheme.titleLarge),
             const SizedBox(height: 4),
             Text(
               [
-                simStatusLabel(l10n, sim.status),
-                if (host.isNotEmpty) '$host:${settings.simPort}',
-                if (sim.version != null) 'X-Plane ${sim.version}',
+                simStatusText(l10n, sim),
+                if (settings.isPaired)
+                  settings.bridgeName.isEmpty
+                      ? settings.bridgeHost
+                      : settings.bridgeName,
               ].join(' · '),
             ),
-            if (sim.status == SimStatus.unreachable) ...[
+            if (hint != null) ...[
               const SizedBox(height: 8),
-              Text(l10n.simUnreachableHint, style: theme.textTheme.bodySmall),
-            ],
-            if (sim.status == SimStatus.off && host.isEmpty) ...[
-              const SizedBox(height: 8),
-              Text(l10n.simNoHostHint, style: theme.textTheme.bodySmall),
+              Text(hint, style: theme.textTheme.bodySmall),
             ],
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(l10n.simLive),
               value: settings.simLive,
-              onChanged: host.isEmpty ? null : settings.setSimLive,
+              onChanged: settings.isPaired ? settings.setSimLive : null,
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
@@ -108,6 +127,7 @@ class _SimSheet extends StatelessWidget {
               spacing: 8,
               children: [
                 if (sim.status == SimStatus.unreachable ||
+                    sim.status == SimStatus.noSim ||
                     sim.status == SimStatus.waitingForFlight)
                   FilledButton.tonal(
                     onPressed: sim.reconnect,

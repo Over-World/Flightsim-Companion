@@ -7,7 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../navdata/navdata_card.dart';
 import '../navdata/navdata_controller.dart';
 import '../settings/preference_controls.dart';
-import '../settings/xplane_connection_form.dart';
+import '../settings/bridge_pairing_screen.dart';
 
 /// First-start setup. Every step except the welcome can be skipped and
 /// changed later in the settings.
@@ -185,7 +185,7 @@ class _SimulatorStep extends StatelessWidget {
           title: l10n.onboardingSimTitle,
           text: l10n.onboardingSimText,
         ),
-        const XPlaneConnectionForm(),
+        const BridgeConnectionCard(),
       ],
     );
   }

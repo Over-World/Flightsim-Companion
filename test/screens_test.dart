@@ -8,6 +8,7 @@ import 'package:flightsim_companion/core/settings.dart';
 import 'package:flightsim_companion/data/charts/chart_document.dart';
 import 'package:flightsim_companion/data/db/database.dart';
 import 'package:flightsim_companion/data/repositories/aircraft_repository.dart';
+import 'package:flightsim_companion/data/sim/bridge_token_store.dart';
 import 'package:flightsim_companion/data/repositories/charts_repository.dart';
 import 'package:flightsim_companion/data/repositories/flight_repository.dart';
 import 'package:flightsim_companion/features/charts/chart_ink_layer.dart';
@@ -18,6 +19,7 @@ import 'package:flightsim_companion/features/kneeboard/kneeboard_controller.dart
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fsc_protocol/testing.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -75,7 +77,8 @@ void main() {
         httpClient: fakeWeatherClient(),
         chartsDirectory: () async => chartsDir,
         chartFiles: chartFiles,
-        simConnector: (_, _) async => simSession,
+        simConnector: (_) async => simSession,
+        bridgeTokens: MemoryBridgeTokenStore('token'),
         child: FlightsimCompanionApp(router: router),
       ),
     );
@@ -537,11 +540,79 @@ void main() {
       await unmount(tester);
     });
 
+    testWidgets('pairing with the bridge on $name', (tester) async {
+      final bridge = (await tester.runAsync(FakeBridge.start))!;
+      final router = await pumpApp(tester, size);
+      router.go('/settings');
+      await settle(tester);
+      final settings = tester
+          .element(find.byType(Scaffold).first)
+          .read<SettingsController>();
+      expect(settings.isPaired, isFalse);
+      final pairButton = find.text('Pair with bridge');
+      await tester.scrollUntilVisible(
+        pairButton,
+        200,
+        scrollable: find
+            .ancestor(
+              of: find.text('General'),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.ensureVisible(pairButton);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(pairButton);
+      // The search spinner never settles.
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Scan QR code'), findsOneWidget);
+
+      Future<void> pair(String code) async {
+        final fields = find.byType(TextField);
+        await tester.enterText(fields.at(0), '127.0.0.1');
+        await tester.enterText(fields.at(1), '${bridge.port}');
+        await tester.enterText(fields.at(2), code);
+        await tester.dragUntilVisible(
+          find.text('Pair'),
+          find.byType(ListView).last,
+          const Offset(0, -150),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.tap(find.text('Pair'));
+        for (var i = 0; i < 10; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 30)),
+          );
+          await tester.pump(const Duration(milliseconds: 30));
+        }
+      }
+
+      await pair('000000');
+      expect(find.textContaining('Wrong or expired code'), findsOneWidget);
+      await pair('123 456');
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(settings.isPaired, isTrue);
+      expect(settings.bridgeName, 'Simpit');
+      expect(settings.bridgePort, bridge.port);
+      final tokens = tester
+          .element(find.byType(Scaffold).first)
+          .read<BridgeTokenStore>();
+      expect(await tester.runAsync(tokens.read), FakeBridge.newToken);
+      expect(bridge.paired, ['Flightsim Companion']);
+      expect(find.text('Paired with Simpit'), findsOneWidget);
+      expect(find.text('Pair again'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await unmount(tester);
+      await tester.runAsync(bridge.stop);
+    });
+
     testWidgets('IFR procedures on $name', (tester) async {
       SharedPreferences.setMockInitialValues({
         'language': 'en',
         'onboardingCompleted': true,
-        'simHost': '127.0.0.1',
+        'bridgeHost': '127.0.0.1',
       });
       final router = await pumpApp(tester, size);
       await tester.runAsync(
@@ -632,7 +703,7 @@ void main() {
       SharedPreferences.setMockInitialValues({
         'language': 'en',
         'onboardingCompleted': true,
-        'simHost': '127.0.0.1',
+        'bridgeHost': '127.0.0.1',
       });
       final router = await pumpApp(tester, size);
       final context = tester.element(find.byType(Scaffold).first);
@@ -699,7 +770,7 @@ void main() {
       SharedPreferences.setMockInitialValues({
         'language': 'en',
         'onboardingCompleted': true,
-        'simHost': '127.0.0.1',
+        'bridgeHost': '127.0.0.1',
       });
       final router = await pumpApp(tester, size);
       final context = tester.element(find.byType(Scaffold).first);
@@ -710,7 +781,7 @@ void main() {
       await settle(tester);
       simSession.send(simAt(49.96, 8.6458, parkingBrake: true));
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.byTooltip('X-Plane: Connected'), findsOneWidget);
+      expect(find.byTooltip('Connected · X-Plane 12.1.4'), findsOneWidget);
 
       await tester.tap(find.widgetWithText(FilledButton, 'Off block'));
       await settle(tester);

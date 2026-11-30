@@ -1,6 +1,7 @@
 import 'package:flex_color_scheme/flex_color_scheme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:fsc_protocol/fsc_protocol.dart';
 
 enum AccentColor {
   blue(FlexScheme.blue),
@@ -26,8 +27,6 @@ enum ScreenAwake { never, flight, always }
 
 class SettingsController extends ChangeNotifier {
   SettingsController(this._prefs);
-
-  static const defaultSimPort = 8086;
 
   final SharedPreferences _prefs;
 
@@ -81,17 +80,39 @@ class SettingsController extends ChangeNotifier {
   WeightUnit get weightUnit =>
       _enum('weightUnit', WeightUnit.values, WeightUnit.kilograms);
 
-  /// IP or hostname of the PC running X-Plane.
-  String get simHost => _prefs.getString('simHost') ?? '';
-  int get simPort => _prefs.getInt('simPort') ?? defaultSimPort;
+  /// The paired desktop bridge (its token is in `BridgeTokenStore`);
+  /// empty when not paired.
+  String get bridgeHost => _prefs.getString('bridgeHost') ?? '';
+  int get bridgePort => _prefs.getInt('bridgePort') ?? defaultBridgePort;
 
-  /// Port of `tool/procedure_server.py` on the X-Plane PC ([simHost]).
-  int get procedurePort =>
-      _prefs.getInt('procedurePort') ?? defaultProcedurePort;
-  static const defaultProcedurePort = 8088;
+  /// The PC's name as the bridge reports it.
+  String get bridgeName => _prefs.getString('bridgeName') ?? '';
 
-  Future<void> setProcedurePort(int port) async {
-    await _prefs.setInt('procedurePort', port);
+  /// Counts pairings, so a new pairing with the same PC reconnects.
+  int get bridgePairing => _prefs.getInt('bridgePairing') ?? 0;
+  bool get isPaired => bridgeHost.isNotEmpty;
+
+  Future<void> setBridge({
+    required String host,
+    required int port,
+    required String name,
+  }) async {
+    await _prefs.setString('bridgeHost', host);
+    await _prefs.setInt('bridgePort', port);
+    await _prefs.setString('bridgeName', name);
+    await _prefs.setInt('bridgePairing', bridgePairing + 1);
+    // Settings of the direct X-Plane connection before the bridge.
+    for (final k in ['simHost', 'simPort', 'procedurePort']) {
+      await _prefs.remove(k);
+    }
+    notifyListeners();
+  }
+
+  Future<void> clearBridge() async {
+    for (final k in ['bridgeHost', 'bridgePort', 'bridgeName']) {
+      await _prefs.remove(k);
+    }
+    await _prefs.setInt('bridgePairing', bridgePairing + 1);
     notifyListeners();
   }
 
@@ -111,12 +132,6 @@ class SettingsController extends ChangeNotifier {
   Future<void> setFuelUnit(FuelUnit v) => _setEnum('fuelUnit', v);
   Future<void> setWeightUnit(WeightUnit v) => _setEnum('weightUnit', v);
   Future<void> setScreenAwake(ScreenAwake v) => _setEnum('screenAwake', v);
-
-  Future<void> setSimConnection(String host, int port) async {
-    await _prefs.setString('simHost', host.trim());
-    await _prefs.setInt('simPort', port);
-    notifyListeners();
-  }
 
   Future<void> setOnboardingCompleted(bool v) async {
     await _prefs.setBool('onboardingCompleted', v);

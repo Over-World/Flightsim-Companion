@@ -250,16 +250,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSimulator => 'Simulator';
 
   @override
-  String get settingsXplaneHint =>
-      'X-Plane 12: enter the IP address of the PC running the simulator. The app connects to X-Plane\'s web API on your local network.';
-
-  @override
-  String get settingsSimHost => 'X-Plane PC (IP or hostname)';
-
-  @override
-  String get settingsSimPort => 'Port';
-
-  @override
   String get settingsNavdata => 'Navigation data';
 
   @override
@@ -351,22 +341,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsRestartOnboarding => 'Run setup again';
 
   @override
-  String get xplaneTest => 'Test connection';
-
-  @override
-  String get xplaneTesting => 'Connecting…';
-
-  @override
-  String xplaneConnected(String version) {
-    return 'Connected to X-Plane $version';
-  }
-
-  @override
-  String xplaneConnectionFailed(String error) {
-    return 'No connection: $error';
-  }
-
-  @override
   String onboardingStep(int current, int total) {
     return '$current / $total';
   }
@@ -389,11 +363,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Airports, runways, frequencies and navaids worldwide. Downloaded once, then everything works offline.';
 
   @override
-  String get onboardingSimTitle => 'Connect X-Plane';
+  String get onboardingSimTitle => 'Connect the simulator';
 
   @override
   String get onboardingSimText =>
-      'Optional. Enter the IP address of the PC running X-Plane 12 – both devices must be on the same network. You can skip this and fly without a live connection.';
+      'Optional. Install the Flightsim Companion Bridge on the PC with the simulator, then pair it with this app. You can skip this and fly without a live connection.';
 
   @override
   String get onboardingAccountsTitle => 'Accounts';
@@ -1452,28 +1426,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get simStatusConnecting => 'Connecting…';
 
   @override
-  String get simStatusWaitingForFlight => 'Waiting for a flight in X-Plane';
-
-  @override
-  String get simStatusConnected => 'Connected';
+  String simStatusWaitingForFlight(String sim) {
+    return '$sim runs, waiting for a flight';
+  }
 
   @override
   String get simStatusUnreachable => 'Not reachable, retrying';
 
   @override
   String get simUnreachableHint =>
-      'So far X-Plane only accepts connections from its own PC. For the tablet to reach it, a forwarder must run on the PC (e.g. socat from port 8087 to 127.0.0.1:8086) and the firewall must allow that port on the home network. Also check that X-Plane is running and the IP address and port are right.';
-
-  @override
-  String get simNoHostHint =>
-      'Enter the IP address of the X-Plane PC in the settings.';
+      'Check that the bridge runs on the PC (tray icon) and that both devices are on the same network.';
 
   @override
   String get simLive => 'Live connection';
 
   @override
   String get simLiveHint =>
-      'Connect to X-Plane automatically and reconnect when it restarts.';
+      'Connect to the bridge automatically and reconnect when it restarts.';
 
   @override
   String get simAutomation => 'Automatic times and waypoints';
@@ -1815,20 +1784,111 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get proceduresNoHost =>
-      'Set up the X-Plane connection in the settings first; procedures come from the same PC.';
+      'Pair with the bridge in the settings first; procedures come from the simulator PC.';
 
   @override
   String get proceduresUnreachable =>
-      'The procedure server on the X-Plane PC doesn\'t answer. Start tool/procedure_server.py there and check the port in the settings.';
+      'The bridge doesn\'t answer and nothing is stored for this airport yet.';
 
   @override
   String get proceduresNotFound =>
       'X-Plane has no published procedures for this airport.';
 
   @override
-  String get settingsProcedurePort => 'Procedure server port';
+  String get bridgePairTitle => 'Pair with bridge';
 
   @override
-  String get settingsProcedurePortHint =>
-      'SID, STAR and approaches come from X-Plane\'s CIFP data via tool/procedure_server.py on the same PC (default 8088).';
+  String get bridgePairIntro =>
+      'The Flightsim Companion Bridge runs on the PC with the simulator. Open it there and scan its QR code, or choose the PC below and type the six-digit code shown in the bridge window.';
+
+  @override
+  String get bridgeScanQr => 'Scan QR code';
+
+  @override
+  String get bridgeFound => 'Found in the network';
+
+  @override
+  String get bridgeSearching =>
+      'Searching… If nothing shows up, enter the address shown in the bridge window.';
+
+  @override
+  String get bridgeAddress => 'Address of the PC';
+
+  @override
+  String get bridgePort => 'Port';
+
+  @override
+  String get bridgeCode => 'Code';
+
+  @override
+  String get bridgeCodeHint => 'Six digits from the bridge window';
+
+  @override
+  String get bridgePair => 'Pair';
+
+  @override
+  String bridgePaired(String name) {
+    return 'Paired with $name';
+  }
+
+  @override
+  String get bridgeBadCode =>
+      'Wrong or expired code. The bridge window shows the current one.';
+
+  @override
+  String get bridgeIncompatible =>
+      'This bridge doesn\'t fit this app version. Update both.';
+
+  @override
+  String get bridgeRejected => 'The bridge refused the pairing.';
+
+  @override
+  String bridgeUnreachable(String address) {
+    return 'No bridge answers at $address. Is it running, and does the PC\'s firewall allow the port?';
+  }
+
+  @override
+  String get bridgeQrInvalid =>
+      'That isn\'t a Flightsim Companion Bridge code.';
+
+  @override
+  String get bridgeNeedHostAndCode =>
+      'Choose or enter the PC and type the six-digit code.';
+
+  @override
+  String get bridgeNotPaired =>
+      'Not paired with a bridge yet. Install the Flightsim Companion Bridge on the PC with the simulator and pair it here.';
+
+  @override
+  String get bridgeRepair => 'Pair again';
+
+  @override
+  String get bridgeUnpair => 'Unpair';
+
+  @override
+  String get settingsBridgeHint =>
+      'The app reaches the simulator through the Flightsim Companion Bridge on the same PC. It connects automatically and reconnects when the PC or the simulator restarts.';
+
+  @override
+  String get simStatusUnpaired => 'Pairing no longer valid';
+
+  @override
+  String get simStatusNoSim => 'Bridge connected, no simulator';
+
+  @override
+  String simStatusConnectedTo(String sim) {
+    return 'Connected · $sim';
+  }
+
+  @override
+  String get simUnpairedHint =>
+      'The bridge no longer knows this tablet (removed there or reinstalled). Pair again.';
+
+  @override
+  String get simNoSimHint =>
+      'Start the simulator. For X-Plane 12, switch on its web API (Settings → Network).';
+
+  @override
+  String get proceduresNoData =>
+      'The bridge doesn\'t know the X-Plane folder. Choose it in the bridge window.';
 }

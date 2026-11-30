@@ -20,6 +20,7 @@ import 'features/kneeboard/kneeboard_controller.dart';
 import 'features/kneeboard/screen_awake_keeper.dart';
 import 'data/weather/weather_repository.dart';
 import 'data/procedures/procedure_repository.dart';
+import 'data/sim/bridge_token_store.dart';
 import 'data/simbrief/simbrief_client.dart';
 import 'features/navdata/navdata_controller.dart';
 import 'features/sim/sim_controller.dart';
@@ -43,8 +44,11 @@ class AppScope extends StatelessWidget {
     Future<Directory> Function()? chartsDirectory,
     this.chartFiles = const ChartFileAccess(),
 
-    /// Opens simulator sessions; tests pass a fake.
-    this.simConnector = connectXPlane,
+    /// Opens simulator sessions through the bridge; tests pass a fake.
+    this.simConnector = connectBridge,
+
+    /// Where the bridge token lives; tests pass a `MemoryBridgeTokenStore`.
+    this.bridgeTokens = const SecureBridgeTokenStore(),
 
     /// Turns "keep the screen on" on or off; tests pass a fake.
     this.setScreenAwake,
@@ -68,6 +72,7 @@ class AppScope extends StatelessWidget {
   final NotesRepository notes;
   final LogbookRepository logbook;
   final SimConnector simConnector;
+  final BridgeTokenStore bridgeTokens;
   final Future<void> Function(bool on)? setScreenAwake;
   final ChartsRepository charts;
   final ChartFileAccess chartFiles;
@@ -91,6 +96,7 @@ class AppScope extends StatelessWidget {
         Provider.value(value: chartFiles),
         Provider.value(value: simbrief),
         Provider.value(value: procedures),
+        Provider<BridgeTokenStore>.value(value: bridgeTokens),
         ChangeNotifierProvider.value(value: settings),
         ChangeNotifierProvider(
           create: (_) => NavdataController(
@@ -112,8 +118,11 @@ class AppScope extends StatelessWidget {
           ),
         ),
         ChangeNotifierProvider(
-          create: (_) =>
-              SimController(settings: settings, connector: simConnector),
+          create: (_) => SimController(
+            settings: settings,
+            tokens: bridgeTokens,
+            connector: simConnector,
+          ),
         ),
         Provider(
           lazy: false,

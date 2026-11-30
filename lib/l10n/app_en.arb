@@ -132,9 +132,6 @@
   "unitKilograms": "Kilograms",
   "unitPounds": "Pounds",
   "settingsSimulator": "Simulator",
-  "settingsXplaneHint": "X-Plane 12: enter the IP address of the PC running the simulator. The app connects to X-Plane's web API on your local network.",
-  "settingsSimHost": "X-Plane PC (IP or hostname)",
-  "settingsSimPort": "Port",
   "settingsNavdata": "Navigation data",
   "navdataNeverImported": "Not downloaded yet",
   "navdataImportedAt": "Last updated {date}",
@@ -197,24 +194,6 @@
   "settingsFingerDrawing": "Draw with finger",
   "settingsFingerDrawingHint": "When off, only a stylus draws and a finger just scrolls.",
   "settingsRestartOnboarding": "Run setup again",
-  "xplaneTest": "Test connection",
-  "xplaneTesting": "Connecting…",
-  "xplaneConnected": "Connected to X-Plane {version}",
-  "@xplaneConnected": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "xplaneConnectionFailed": "No connection: {error}",
-  "@xplaneConnectionFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "onboardingStep": "{current} / {total}",
   "@onboardingStep": {
     "placeholders": {
@@ -231,8 +210,8 @@
   "onboardingWelcomeText": "Flightsim Companion is your kneeboard for X-Plane and MSFS: plan VFR and IFR flights, fly them with navlog, stopwatch and frequencies, and keep notes like on real paper. A few quick steps and you're ready.",
   "onboardingNavdataTitle": "Navigation data",
   "onboardingNavdataText": "Airports, runways, frequencies and navaids worldwide. Downloaded once, then everything works offline.",
-  "onboardingSimTitle": "Connect X-Plane",
-  "onboardingSimText": "Optional. Enter the IP address of the PC running X-Plane 12 – both devices must be on the same network. You can skip this and fly without a live connection.",
+  "onboardingSimTitle": "Connect the simulator",
+  "onboardingSimText": "Optional. Install the Flightsim Companion Bridge on the PC with the simulator, then pair it with this app. You can skip this and fly without a live connection.",
   "onboardingAccountsTitle": "Accounts",
   "onboardingAccountsText": "Optional. With your SimBrief username the app can import your latest flight plan later.",
   "onboardingHomeTitle": "Home base",
@@ -767,13 +746,11 @@
   "chartNextPage": "Next page",
   "simStatusOff": "Not connected",
   "simStatusConnecting": "Connecting…",
-  "simStatusWaitingForFlight": "Waiting for a flight in X-Plane",
-  "simStatusConnected": "Connected",
+  "simStatusWaitingForFlight": "{sim} runs, waiting for a flight",
   "simStatusUnreachable": "Not reachable, retrying",
-  "simUnreachableHint": "So far X-Plane only accepts connections from its own PC. For the tablet to reach it, a forwarder must run on the PC (e.g. socat from port 8087 to 127.0.0.1:8086) and the firewall must allow that port on the home network. Also check that X-Plane is running and the IP address and port are right.",
-  "simNoHostHint": "Enter the IP address of the X-Plane PC in the settings.",
+  "simUnreachableHint": "Check that the bridge runs on the PC (tray icon) and that both devices are on the same network.",
   "simLive": "Live connection",
-  "simLiveHint": "Connect to X-Plane automatically and reconnect when it restarts.",
+  "simLiveHint": "Connect to the bridge automatically and reconnect when it restarts.",
   "simAutomation": "Automatic times and waypoints",
   "simAutomationHint": "X-Plane records block and flight times, passes waypoints and measures the touchdown.",
   "simAutomationActive": "X-Plane records this automatically",
@@ -976,9 +953,62 @@
       }
     }
   },
-  "proceduresNoHost": "Set up the X-Plane connection in the settings first; procedures come from the same PC.",
-  "proceduresUnreachable": "The procedure server on the X-Plane PC doesn't answer. Start tool/procedure_server.py there and check the port in the settings.",
+  "proceduresNoHost": "Pair with the bridge in the settings first; procedures come from the simulator PC.",
+  "proceduresUnreachable": "The bridge doesn't answer and nothing is stored for this airport yet.",
   "proceduresNotFound": "X-Plane has no published procedures for this airport.",
-  "settingsProcedurePort": "Procedure server port",
-  "settingsProcedurePortHint": "SID, STAR and approaches come from X-Plane's CIFP data via tool/procedure_server.py on the same PC (default 8088)."
+  "bridgePairTitle": "Pair with bridge",
+  "bridgePairIntro": "The Flightsim Companion Bridge runs on the PC with the simulator. Open it there and scan its QR code, or choose the PC below and type the six-digit code shown in the bridge window.",
+  "bridgeScanQr": "Scan QR code",
+  "bridgeFound": "Found in the network",
+  "bridgeSearching": "Searching… If nothing shows up, enter the address shown in the bridge window.",
+  "bridgeAddress": "Address of the PC",
+  "bridgePort": "Port",
+  "bridgeCode": "Code",
+  "bridgeCodeHint": "Six digits from the bridge window",
+  "bridgePair": "Pair",
+  "bridgePaired": "Paired with {name}",
+  "@bridgePaired": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bridgeBadCode": "Wrong or expired code. The bridge window shows the current one.",
+  "bridgeIncompatible": "This bridge doesn't fit this app version. Update both.",
+  "bridgeRejected": "The bridge refused the pairing.",
+  "bridgeUnreachable": "No bridge answers at {address}. Is it running, and does the PC's firewall allow the port?",
+  "@bridgeUnreachable": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "bridgeQrInvalid": "That isn't a Flightsim Companion Bridge code.",
+  "bridgeNeedHostAndCode": "Choose or enter the PC and type the six-digit code.",
+  "bridgeNotPaired": "Not paired with a bridge yet. Install the Flightsim Companion Bridge on the PC with the simulator and pair it here.",
+  "bridgeRepair": "Pair again",
+  "bridgeUnpair": "Unpair",
+  "settingsBridgeHint": "The app reaches the simulator through the Flightsim Companion Bridge on the same PC. It connects automatically and reconnects when the PC or the simulator restarts.",
+  "simStatusUnpaired": "Pairing no longer valid",
+  "simStatusNoSim": "Bridge connected, no simulator",
+  "@simStatusWaitingForFlight": {
+    "placeholders": {
+      "sim": {
+        "type": "String"
+      }
+    }
+  },
+  "simStatusConnectedTo": "Connected · {sim}",
+  "@simStatusConnectedTo": {
+    "placeholders": {
+      "sim": {
+        "type": "String"
+      }
+    }
+  },
+  "simUnpairedHint": "The bridge no longer knows this tablet (removed there or reinstalled). Pair again.",
+  "simNoSimHint": "Start the simulator. For X-Plane 12, switch on its web API (Settings → Network).",
+  "proceduresNoData": "The bridge doesn't know the X-Plane folder. Choose it in the bridge window."
 }

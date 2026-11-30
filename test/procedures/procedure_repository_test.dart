@@ -30,6 +30,10 @@ void main() {
       requests.add(r.url);
       if (!online) throw http.ClientException('offline');
       final icao = r.url.pathSegments.last;
+      if (r.headers['Authorization'] != 'Bearer t') {
+        return http.Response('{"error":"unauthorized"}', 401);
+      }
+      if (icao == 'EDNO') return http.Response('{"error":"noData"}', 503);
       return icao == 'EDFE' || icao == 'EDFZ'
           ? http.Response(procedureBody(icao), 200)
           : http.Response('{"error":"not found"}', 404);
@@ -38,17 +42,17 @@ void main() {
 
   test('loads, caches and works offline', () async {
     final r = repo();
-    final d = await r.load('edfz', host: '192.168.1.2', port: 8088);
+    final d = await r.load('edfz', host: '192.168.1.2', port: 8088, token: 't');
     expect(
       requests.single.toString(),
-      'http://192.168.1.2:8088/procedures/EDFZ',
+      'http://192.168.1.2:8088/v1/procedures/EDFZ',
     );
     expect(d.airac, '2611');
     expect(d.procedures.stars, hasLength(2));
     expect(d.positions['RW26'], (49.9667, 8.15));
 
     // From the cache without asking again.
-    await r.load('EDFZ', host: '192.168.1.2', port: 8088);
+    await r.load('EDFZ', host: '192.168.1.2', port: 8088, token: 't');
     expect(requests, hasLength(1));
 
     // Refresh while offline falls back to the cache.
@@ -57,12 +61,13 @@ void main() {
       'EDFZ',
       host: '192.168.1.2',
       port: 8088,
+      token: 't',
       refresh: true,
     );
     expect(cached.procedures.approaches.single.ident, 'I26Z');
 
     await expectLater(
-      r.load('EDFE', host: '192.168.1.2', port: 8088),
+      r.load('EDFE', host: '192.168.1.2', port: 8088, token: 't'),
       throwsA(
         isA<ProcedureException>().having(
           (e) => e.error,
@@ -73,7 +78,7 @@ void main() {
     );
     online = true;
     await expectLater(
-      r.load('EDXX', host: '192.168.1.2', port: 8088),
+      r.load('EDXX', host: '192.168.1.2', port: 8088, token: 't'),
       throwsA(
         isA<ProcedureException>().having(
           (e) => e.error,
@@ -82,8 +87,19 @@ void main() {
         ),
       ),
     );
+    for (final (icao, token, error) in [
+      ('EDFE', 'stale', ProcedureError.unauthorized),
+      ('EDNO', 't', ProcedureError.noData),
+    ]) {
+      await expectLater(
+        r.load(icao, host: '192.168.1.2', port: 8088, token: token),
+        throwsA(
+          isA<ProcedureException>().having((e) => e.error, 'error', error),
+        ),
+      );
+    }
     await expectLater(
-      r.load('EDFE', host: '', port: 8088),
+      r.load('EDFE', host: '', port: 8088, token: 't'),
       throwsA(
         isA<ProcedureException>().having(
           (e) => e.error,
@@ -100,8 +116,8 @@ void main() {
     final flights = FlightRepository(db);
     final id = await createFixtureFlight(flights);
     final r = repo();
-    final dep = await r.load('EDFE', host: 'pc', port: 8088);
-    final dest = await r.load('EDFZ', host: 'pc', port: 8088);
+    final dep = await r.load('EDFE', host: 'pc', port: 8088, token: 't');
+    final dest = await r.load('EDFZ', host: 'pc', port: 8088, token: 't');
 
     final sid = procedureWaypoints(
       dep,

@@ -146,7 +146,7 @@ Future<int> createFixtureFlight(FlightRepository flights) async {
 /// so EDFE gets it as nearest station), nothing else.
 /// aviationweather.gov and SimBrief (user `pilot`) without the network.
 http.Client fakeWeatherClient() => MockClient((request) async {
-  if (request.url.path.startsWith('/procedures/')) {
+  if (request.url.path.startsWith('/v1/procedures/')) {
     final icao = request.url.pathSegments.last;
     return icao == 'EDFE' || icao == 'EDFZ'
         ? http.Response(procedureBody(icao), 200)
@@ -237,8 +237,24 @@ class FakeSimSession implements SimSession {
     if (!_done.isCompleted) _done.complete();
   }
 
+  SimStatusMessage _status = const SimStatusMessage(
+    state: SimState.connected,
+    sim: SimKind.xplane,
+    simVersion: '12.1.4',
+  );
+  final _statusChanges = StreamController<SimStatusMessage>.broadcast();
+
+  void setSimStatus(SimStatusMessage s) {
+    _status = s;
+    _statusChanges.add(s);
+  }
+
   @override
-  String? get version => '12.1.4';
+  String get bridgeName => 'Simpit';
+  @override
+  SimStatusMessage get simStatus => _status;
+  @override
+  Stream<SimStatusMessage> get simStatusChanges => _statusChanges.stream;
   @override
   Stream<SimSnapshot> get snapshots => _snapshots.stream;
   @override

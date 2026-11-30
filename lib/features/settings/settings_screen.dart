@@ -6,7 +6,7 @@ import '../../core/settings.dart';
 import '../../l10n/app_localizations.dart';
 import '../navdata/navdata_card.dart';
 import 'preference_controls.dart';
-import 'xplane_connection_form.dart';
+import 'bridge_pairing_screen.dart';
 import '../notes/notes_button.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -44,9 +44,9 @@ class SettingsScreen extends StatelessWidget {
               _Section(
                 title: l10n.settingsSimulator,
                 children: [
-                  _Hint(l10n.settingsXplaneHint),
+                  _Hint(l10n.settingsBridgeHint),
                   const SizedBox(height: 16),
-                  const XPlaneConnectionForm(),
+                  const BridgeConnectionCard(),
                   const SizedBox(height: 8),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
@@ -62,8 +62,6 @@ class SettingsScreen extends StatelessWidget {
                     value: settings.simAutomation,
                     onChanged: settings.setSimAutomation,
                   ),
-                  const SizedBox(height: 8),
-                  const ProcedurePortField(),
                 ],
               ),
               _Section(

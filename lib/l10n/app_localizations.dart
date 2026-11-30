@@ -548,24 +548,6 @@ abstract class AppLocalizations {
   /// **'Simulator'**
   String get settingsSimulator;
 
-  /// No description provided for @settingsXplaneHint.
-  ///
-  /// In en, this message translates to:
-  /// **'X-Plane 12: enter the IP address of the PC running the simulator. The app connects to X-Plane\'s web API on your local network.'**
-  String get settingsXplaneHint;
-
-  /// No description provided for @settingsSimHost.
-  ///
-  /// In en, this message translates to:
-  /// **'X-Plane PC (IP or hostname)'**
-  String get settingsSimHost;
-
-  /// No description provided for @settingsSimPort.
-  ///
-  /// In en, this message translates to:
-  /// **'Port'**
-  String get settingsSimPort;
-
   /// No description provided for @settingsNavdata.
   ///
   /// In en, this message translates to:
@@ -721,30 +703,6 @@ abstract class AppLocalizations {
   /// **'Run setup again'**
   String get settingsRestartOnboarding;
 
-  /// No description provided for @xplaneTest.
-  ///
-  /// In en, this message translates to:
-  /// **'Test connection'**
-  String get xplaneTest;
-
-  /// No description provided for @xplaneTesting.
-  ///
-  /// In en, this message translates to:
-  /// **'Connecting…'**
-  String get xplaneTesting;
-
-  /// No description provided for @xplaneConnected.
-  ///
-  /// In en, this message translates to:
-  /// **'Connected to X-Plane {version}'**
-  String xplaneConnected(String version);
-
-  /// No description provided for @xplaneConnectionFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'No connection: {error}'**
-  String xplaneConnectionFailed(String error);
-
   /// No description provided for @onboardingStep.
   ///
   /// In en, this message translates to:
@@ -784,13 +742,13 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingSimTitle.
   ///
   /// In en, this message translates to:
-  /// **'Connect X-Plane'**
+  /// **'Connect the simulator'**
   String get onboardingSimTitle;
 
   /// No description provided for @onboardingSimText.
   ///
   /// In en, this message translates to:
-  /// **'Optional. Enter the IP address of the PC running X-Plane 12 – both devices must be on the same network. You can skip this and fly without a live connection.'**
+  /// **'Optional. Install the Flightsim Companion Bridge on the PC with the simulator, then pair it with this app. You can skip this and fly without a live connection.'**
   String get onboardingSimText;
 
   /// No description provided for @onboardingAccountsTitle.
@@ -2740,14 +2698,8 @@ abstract class AppLocalizations {
   /// No description provided for @simStatusWaitingForFlight.
   ///
   /// In en, this message translates to:
-  /// **'Waiting for a flight in X-Plane'**
-  String get simStatusWaitingForFlight;
-
-  /// No description provided for @simStatusConnected.
-  ///
-  /// In en, this message translates to:
-  /// **'Connected'**
-  String get simStatusConnected;
+  /// **'{sim} runs, waiting for a flight'**
+  String simStatusWaitingForFlight(String sim);
 
   /// No description provided for @simStatusUnreachable.
   ///
@@ -2758,14 +2710,8 @@ abstract class AppLocalizations {
   /// No description provided for @simUnreachableHint.
   ///
   /// In en, this message translates to:
-  /// **'So far X-Plane only accepts connections from its own PC. For the tablet to reach it, a forwarder must run on the PC (e.g. socat from port 8087 to 127.0.0.1:8086) and the firewall must allow that port on the home network. Also check that X-Plane is running and the IP address and port are right.'**
+  /// **'Check that the bridge runs on the PC (tray icon) and that both devices are on the same network.'**
   String get simUnreachableHint;
-
-  /// No description provided for @simNoHostHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter the IP address of the X-Plane PC in the settings.'**
-  String get simNoHostHint;
 
   /// No description provided for @simLive.
   ///
@@ -2776,7 +2722,7 @@ abstract class AppLocalizations {
   /// No description provided for @simLiveHint.
   ///
   /// In en, this message translates to:
-  /// **'Connect to X-Plane automatically and reconnect when it restarts.'**
+  /// **'Connect to the bridge automatically and reconnect when it restarts.'**
   String get simLiveHint;
 
   /// No description provided for @simAutomation.
@@ -3376,13 +3322,13 @@ abstract class AppLocalizations {
   /// No description provided for @proceduresNoHost.
   ///
   /// In en, this message translates to:
-  /// **'Set up the X-Plane connection in the settings first; procedures come from the same PC.'**
+  /// **'Pair with the bridge in the settings first; procedures come from the simulator PC.'**
   String get proceduresNoHost;
 
   /// No description provided for @proceduresUnreachable.
   ///
   /// In en, this message translates to:
-  /// **'The procedure server on the X-Plane PC doesn\'t answer. Start tool/procedure_server.py there and check the port in the settings.'**
+  /// **'The bridge doesn\'t answer and nothing is stored for this airport yet.'**
   String get proceduresUnreachable;
 
   /// No description provided for @proceduresNotFound.
@@ -3391,17 +3337,167 @@ abstract class AppLocalizations {
   /// **'X-Plane has no published procedures for this airport.'**
   String get proceduresNotFound;
 
-  /// No description provided for @settingsProcedurePort.
+  /// No description provided for @bridgePairTitle.
   ///
   /// In en, this message translates to:
-  /// **'Procedure server port'**
-  String get settingsProcedurePort;
+  /// **'Pair with bridge'**
+  String get bridgePairTitle;
 
-  /// No description provided for @settingsProcedurePortHint.
+  /// No description provided for @bridgePairIntro.
   ///
   /// In en, this message translates to:
-  /// **'SID, STAR and approaches come from X-Plane\'s CIFP data via tool/procedure_server.py on the same PC (default 8088).'**
-  String get settingsProcedurePortHint;
+  /// **'The Flightsim Companion Bridge runs on the PC with the simulator. Open it there and scan its QR code, or choose the PC below and type the six-digit code shown in the bridge window.'**
+  String get bridgePairIntro;
+
+  /// No description provided for @bridgeScanQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR code'**
+  String get bridgeScanQr;
+
+  /// No description provided for @bridgeFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Found in the network'**
+  String get bridgeFound;
+
+  /// No description provided for @bridgeSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching… If nothing shows up, enter the address shown in the bridge window.'**
+  String get bridgeSearching;
+
+  /// No description provided for @bridgeAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address of the PC'**
+  String get bridgeAddress;
+
+  /// No description provided for @bridgePort.
+  ///
+  /// In en, this message translates to:
+  /// **'Port'**
+  String get bridgePort;
+
+  /// No description provided for @bridgeCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get bridgeCode;
+
+  /// No description provided for @bridgeCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Six digits from the bridge window'**
+  String get bridgeCodeHint;
+
+  /// No description provided for @bridgePair.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair'**
+  String get bridgePair;
+
+  /// No description provided for @bridgePaired.
+  ///
+  /// In en, this message translates to:
+  /// **'Paired with {name}'**
+  String bridgePaired(String name);
+
+  /// No description provided for @bridgeBadCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong or expired code. The bridge window shows the current one.'**
+  String get bridgeBadCode;
+
+  /// No description provided for @bridgeIncompatible.
+  ///
+  /// In en, this message translates to:
+  /// **'This bridge doesn\'t fit this app version. Update both.'**
+  String get bridgeIncompatible;
+
+  /// No description provided for @bridgeRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The bridge refused the pairing.'**
+  String get bridgeRejected;
+
+  /// No description provided for @bridgeUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'No bridge answers at {address}. Is it running, and does the PC\'s firewall allow the port?'**
+  String bridgeUnreachable(String address);
+
+  /// No description provided for @bridgeQrInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That isn\'t a Flightsim Companion Bridge code.'**
+  String get bridgeQrInvalid;
+
+  /// No description provided for @bridgeNeedHostAndCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose or enter the PC and type the six-digit code.'**
+  String get bridgeNeedHostAndCode;
+
+  /// No description provided for @bridgeNotPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paired with a bridge yet. Install the Flightsim Companion Bridge on the PC with the simulator and pair it here.'**
+  String get bridgeNotPaired;
+
+  /// No description provided for @bridgeRepair.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair again'**
+  String get bridgeRepair;
+
+  /// No description provided for @bridgeUnpair.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpair'**
+  String get bridgeUnpair;
+
+  /// No description provided for @settingsBridgeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app reaches the simulator through the Flightsim Companion Bridge on the same PC. It connects automatically and reconnects when the PC or the simulator restarts.'**
+  String get settingsBridgeHint;
+
+  /// No description provided for @simStatusUnpaired.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing no longer valid'**
+  String get simStatusUnpaired;
+
+  /// No description provided for @simStatusNoSim.
+  ///
+  /// In en, this message translates to:
+  /// **'Bridge connected, no simulator'**
+  String get simStatusNoSim;
+
+  /// No description provided for @simStatusConnectedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected · {sim}'**
+  String simStatusConnectedTo(String sim);
+
+  /// No description provided for @simUnpairedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The bridge no longer knows this tablet (removed there or reinstalled). Pair again.'**
+  String get simUnpairedHint;
+
+  /// No description provided for @simNoSimHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the simulator. For X-Plane 12, switch on its web API (Settings → Network).'**
+  String get simNoSimHint;
+
+  /// No description provided for @proceduresNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'The bridge doesn\'t know the X-Plane folder. Choose it in the bridge window.'**
+  String get proceduresNoData;
 }
 
 class _AppLocalizationsDelegate

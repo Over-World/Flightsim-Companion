@@ -2,13 +2,19 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:fsc_protocol/fsc_protocol.dart';
-import 'package:fsc_xplane/fsc_xplane.dart';
 
 import '../../core/settings.dart';
+import '../../data/sim/bridge_token_store.dart';
 
-/// What the app needs from a live simulator connection.
+/// What the app needs from a live simulator connection (through the
+/// desktop bridge).
 abstract interface class SimSession {
-  String? get version;
+  /// The PC's name as the bridge reports it.
+  String get bridgeName;
+
+  /// The simulator behind the bridge, and whether it has a flight.
+  SimStatusMessage get simStatus;
+  Stream<SimStatusMessage> get simStatusChanges;
   Stream<SimSnapshot> get snapshots;
 
   /// Completes when the connection ends.
@@ -21,53 +27,82 @@ abstract interface class SimSession {
   Future<void> close();
 }
 
-typedef SimConnector = Future<SimSession> Function(String host, int port);
+/// Where the paired bridge is.
+class BridgeTarget {
+  const BridgeTarget(this.host, this.port, this.token);
 
-class _XPlaneSession implements SimSession {
-  _XPlaneSession(this._live);
-
-  final XPlaneLiveSession _live;
-
-  @override
-  String? get version => _live.version;
-  @override
-  Stream<SimSnapshot> get snapshots => _live.snapshots;
-  @override
-  Future<Object?> get done => _live.done;
-  @override
-  bool tune(SimRadio radio, int khz, {required bool standby}) =>
-      _live.tune(radio, khz, standby: standby);
-  @override
-  bool swap(SimRadio radio) => _live.swap(radio);
-  @override
-  bool squawk(String code) => _live.squawk(code);
-  @override
-  Future<void> close() => _live.close();
+  final String host;
+  final int port;
+  final String token;
 }
 
-Future<SimSession> connectXPlane(String host, int port) async =>
-    _XPlaneSession(await XPlaneLiveSession.connect(host: host, port: port));
+typedef SimConnector = Future<SimSession> Function(BridgeTarget target);
+
+/// Name this device reports to the bridge.
+const bridgeDeviceName = 'Flightsim Companion';
+
+class _BridgeSession implements SimSession {
+  _BridgeSession(this._client);
+
+  final BridgeClient _client;
+
+  @override
+  String get bridgeName => _client.welcome.bridgeName;
+  @override
+  SimStatusMessage get simStatus => _client.status;
+  @override
+  Stream<SimStatusMessage> get simStatusChanges => _client.statusChanges;
+  @override
+  Stream<SimSnapshot> get snapshots => _client.snapshots;
+  @override
+  Future<Object?> get done => _client.done;
+  @override
+  bool tune(SimRadio radio, int khz, {required bool standby}) =>
+      _client.tune(radio, khz, standby: standby);
+  @override
+  bool swap(SimRadio radio) => _client.swap(radio);
+  @override
+  bool squawk(String code) => _client.squawk(code);
+  @override
+  Future<void> close() => _client.close();
+}
+
+Future<SimSession> connectBridge(BridgeTarget t) async => _BridgeSession(
+  await BridgeClient.connect(
+    host: t.host,
+    port: t.port,
+    token: t.token,
+    device: bridgeDeviceName,
+  ),
+);
 
 enum SimStatus {
-  /// No host set or live connection switched off.
+  /// Not paired with a bridge, or live connection switched off.
   off,
   connecting,
 
-  /// X-Plane answers but has no flight loaded yet.
+  /// The bridge doesn't answer; retrying.
+  unreachable,
+
+  /// The bridge no longer knows this tablet: pair again.
+  unpaired,
+
+  /// The bridge runs, but no simulator.
+  noSim,
+
+  /// The simulator runs but has no flight loaded yet.
   waitingForFlight,
   connected,
-
-  /// Not reachable; retrying.
-  unreachable,
 }
 
-/// The app-wide live connection to X-Plane. Connects while a host is set
-/// and live mode is on, and reconnects on its own when X-Plane restarts or
-/// the network drops.
+/// The app-wide live connection to the simulator through the paired
+/// desktop bridge. Reconnects on its own when the PC or the network comes
+/// back.
 class SimController extends ChangeNotifier {
   SimController({
     required this._settings,
-    this._connector = connectXPlane,
+    required this._tokens,
+    this._connector = connectBridge,
     this.retryDelay = const Duration(seconds: 5),
   }) {
     _settings.addListener(_onSettings);
@@ -75,13 +110,14 @@ class SimController extends ChangeNotifier {
   }
 
   final SettingsController _settings;
+  final BridgeTokenStore _tokens;
   final SimConnector _connector;
 
   final Duration retryDelay;
 
   SimStatus _status = SimStatus.off;
   SimSession? _session;
-  StreamSubscription<SimSnapshot>? _subscription;
+  final _subscriptions = <StreamSubscription<Object?>>[];
   Timer? _retry;
   String? _target;
   SimSnapshot? _snapshot;
@@ -94,7 +130,10 @@ class SimController extends ChangeNotifier {
 
   SimStatus get status => _status;
   bool get isConnected => _status == SimStatus.connected;
-  String? get version => _session?.version;
+  String? get bridgeName => _session?.bridgeName;
+
+  /// The simulator and its version while the bridge is connected.
+  SimStatusMessage? get simStatus => _session?.simStatus;
 
   /// Latest values while connected.
   SimSnapshot? get snapshot => isConnected ? _snapshot : null;
@@ -103,9 +142,9 @@ class SimController extends ChangeNotifier {
   Stream<SimSnapshot> get snapshots => _snapshots.stream;
 
   void _onSettings() {
-    final host = _settings.simHost;
+    final host = _settings.bridgeHost;
     final target = _settings.simLive && host.isNotEmpty
-        ? '$host:${_settings.simPort}'
+        ? '$host:${_settings.bridgePort}#${_settings.bridgePairing}'
         : null;
     if (target == _target) return;
     _target = target;
@@ -124,8 +163,10 @@ class SimController extends ChangeNotifier {
   }
 
   Future<void> _drop() async {
-    await _subscription?.cancel();
-    _subscription = null;
+    for (final sub in _subscriptions) {
+      await sub.cancel();
+    }
+    _subscriptions.clear();
     final s = _session;
     _session = null;
     _snapshot = null;
@@ -134,17 +175,28 @@ class SimController extends ChangeNotifier {
 
   Future<void> _connect(int generation) async {
     if (_disposed || generation != _generation) return;
-    if (_status != SimStatus.waitingForFlight) _set(SimStatus.connecting);
+    if (_status == SimStatus.off || _status == SimStatus.unpaired) {
+      _set(SimStatus.connecting);
+    }
+    final token = await _tokens.read();
+    if (_disposed || generation != _generation) return;
+    if (token == null) {
+      _set(SimStatus.unpaired);
+      return;
+    }
     final SimSession session;
     try {
-      session = await _connector(_settings.simHost, _settings.simPort);
+      session = await _connector(
+        BridgeTarget(_settings.bridgeHost, _settings.bridgePort, token),
+      );
     } on Object catch (e) {
       if (_disposed || generation != _generation) return;
-      _set(
-        e is XPlaneException && e.message == 'noFlight'
-            ? SimStatus.waitingForFlight
-            : SimStatus.unreachable,
-      );
+      if (e is BridgeRejected) {
+        // A new pairing is needed; retrying won't help.
+        _set(SimStatus.unpaired);
+        return;
+      }
+      _set(SimStatus.unreachable);
       _retry = Timer(retryDelay, () => _connect(generation));
       return;
     }
@@ -153,8 +205,10 @@ class SimController extends ChangeNotifier {
       return;
     }
     _session = session;
-    _subscription = session.snapshots.listen(_onSnapshot);
-    _set(SimStatus.connected);
+    _subscriptions
+      ..add(session.snapshots.listen(_onSnapshot))
+      ..add(session.simStatusChanges.listen(_onSimStatus));
+    _onSimStatus(session.simStatus);
     session.done.then((_) async {
       if (_disposed || generation != _generation || _session != session) {
         return;
@@ -163,6 +217,17 @@ class SimController extends ChangeNotifier {
       _set(SimStatus.connecting);
       _retry = Timer(retryDelay, () => _connect(generation));
     });
+  }
+
+  void _onSimStatus(SimStatusMessage s) {
+    if (s.state != SimState.connected) _snapshot = null;
+    _set(switch (s.state) {
+      SimState.connected => SimStatus.connected,
+      SimState.waitingForFlight => SimStatus.waitingForFlight,
+      SimState.noSim => SimStatus.noSim,
+    });
+    // A new sim version or name shows without a status change too.
+    notifyListeners();
   }
 
   void _onSnapshot(SimSnapshot s) {

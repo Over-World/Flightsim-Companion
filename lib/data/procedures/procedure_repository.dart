@@ -68,11 +68,17 @@ class ProcedureData {
 
 /// Why procedures can't be loaded.
 enum ProcedureError {
-  /// No X-Plane PC set in the settings.
+  /// Not paired with a bridge.
   noHost,
 
-  /// The procedure server doesn't answer.
+  /// The bridge doesn't answer.
   unreachable,
+
+  /// The bridge no longer knows this tablet.
+  unauthorized,
+
+  /// The bridge has no X-Plane folder with navigation data.
+  noData,
 
   /// X-Plane has no procedures for this airport.
   notFound,
@@ -86,8 +92,8 @@ class ProcedureException implements Exception {
   String toString() => 'ProcedureException(${error.name})';
 }
 
-/// Procedures per airport: from the cache, or from the procedure server on
-/// the X-Plane PC (then cached for offline use).
+/// Procedures per airport: from the cache, or from the desktop bridge (then
+/// cached for offline use).
 class ProcedureRepository {
   ProcedureRepository(this._db, {http.Client? client})
     : _client = client ?? http.Client();
@@ -95,18 +101,19 @@ class ProcedureRepository {
   final AppDatabase _db;
   final http.Client _client;
 
-  /// Cached data, unless [refresh]; else from `http://host:port`. Falls back
-  /// to the cache when the server can't be reached.
+  /// Cached data, unless [refresh]; else from the bridge at [host]:[port]
+  /// with [token]. Falls back to the cache when the bridge can't be reached.
   Future<ProcedureData> load(
     String airport, {
     required String host,
     required int port,
+    required String? token,
     bool refresh = false,
   }) async {
     final icao = airport.toUpperCase();
     final cached = await _cached(icao);
     if (cached != null && !refresh) return cached;
-    if (host.isEmpty) {
+    if (host.isEmpty || token == null) {
       if (cached != null) return cached;
       throw const ProcedureException(ProcedureError.noHost);
     }
@@ -118,8 +125,9 @@ class ProcedureRepository {
               scheme: 'http',
               host: host,
               port: port,
-              path: '/procedures/$icao',
+              path: '/v1/procedures/$icao',
             ),
+            headers: {'Authorization': 'Bearer $token'},
           )
           .timeout(const Duration(seconds: 10));
     } on Object catch (e) {
@@ -127,8 +135,15 @@ class ProcedureRepository {
       if (cached != null) return cached;
       throw const ProcedureException(ProcedureError.unreachable);
     }
-    if (response.statusCode == 404) {
-      throw const ProcedureException(ProcedureError.notFound);
+    switch (response.statusCode) {
+      case 404:
+        throw const ProcedureException(ProcedureError.notFound);
+      case 401:
+        if (cached != null) return cached;
+        throw const ProcedureException(ProcedureError.unauthorized);
+      case 503:
+        if (cached != null) return cached;
+        throw const ProcedureException(ProcedureError.noData);
     }
     final Object? json;
     try {

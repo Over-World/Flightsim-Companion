@@ -14,7 +14,8 @@ import 'package:fsc_protocol/fsc_protocol.dart';
 
 import '../fixtures.dart';
 
-import 'package:fsc_xplane/testing.dart';
+import 'package:flightsim_companion/data/sim/bridge_token_store.dart';
+import 'package:fsc_protocol/testing.dart';
 
 void main() {
   late AppDatabase db;
@@ -23,7 +24,7 @@ void main() {
   late int flightId;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues({'simHost': '127.0.0.1'});
+    SharedPreferences.setMockInitialValues({'bridgeHost': '127.0.0.1'});
     final prefs = await SharedPreferences.getInstance();
     settings = SettingsController(prefs);
     db = AppDatabase(NativeDatabase.memory());
@@ -47,7 +48,8 @@ void main() {
     final session = FakeSimSession();
     final sim = SimController(
       settings: settings,
-      connector: (_, _) async => session,
+      tokens: MemoryBridgeTokenStore('token'),
+      connector: (_) async => session,
     );
     var now = DateTime(2026, 11, 22, 10);
     final tracker = SimFlightTracker(
@@ -114,7 +116,8 @@ void main() {
     final session = FakeSimSession();
     final sim = SimController(
       settings: settings,
-      connector: (_, _) async => session,
+      tokens: MemoryBridgeTokenStore('token'),
+      connector: (_) async => session,
     );
     final tracker = SimFlightTracker(
       sim: sim,
@@ -132,11 +135,14 @@ void main() {
     sim.dispose();
   });
 
-  test('SimController waits for a flight and reconnects', () async {
-    final xp = await FakeXPlane.start({});
-    await settings.setSimConnection('127.0.0.1', xp.port);
+  test('SimController follows the bridge and the simulator', () async {
+    final bridge = await FakeBridge.start();
+    bridge.status = const SimStatusMessage(state: SimState.noSim);
+    final tokens = MemoryBridgeTokenStore(FakeBridge.goodToken);
+    await settings.setBridge(host: '127.0.0.1', port: bridge.port, name: 'PC');
     final sim = SimController(
       settings: settings,
+      tokens: tokens,
       retryDelay: const Duration(milliseconds: 50),
     );
     final history = <SimStatus>[];
@@ -144,35 +150,59 @@ void main() {
       if (history.lastOrNull != sim.status) history.add(sim.status);
     });
     Future<void> until(SimStatus s) async {
-      for (var i = 0; i < 500 && sim.status != s; i++) {
+      for (var i = 0; i < 250 && sim.status != s; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 20));
       }
       expect(sim.status, s);
     }
 
+    await until(SimStatus.noSim);
+    expect(sim.bridgeName, 'Simpit');
+    bridge.setStatus(
+      const SimStatusMessage(
+        state: SimState.waitingForFlight,
+        sim: SimKind.xplane,
+      ),
+    );
     await until(SimStatus.waitingForFlight);
-    xp.values.addAll(parkedAtEgelsbach());
-    // The fake learns dataref ids at start, so restart it on the same port
-    // like X-Plane loading a flight.
-    final port = xp.port;
-    await xp.stop();
-    final loaded = await FakeXPlane.startOn(port, parkedAtEgelsbach());
+    bridge.setStatus(
+      const SimStatusMessage(
+        state: SimState.connected,
+        sim: SimKind.xplane,
+        simVersion: '12.4.4',
+      ),
+    );
     await until(SimStatus.connected);
-    for (var i = 0; i < 250 && sim.snapshot == null; i++) {
+    expect(sim.simStatus!.simVersion, '12.4.4');
+    bridge.send(simAt(49.96, 8.6458));
+    for (var i = 0; i < 100 && sim.snapshot == null; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 20));
     }
     expect(sim.snapshot!.radios[SimRadio.com1]!.active, 119150);
+    expect(sim.squawk('4711'), isTrue);
 
+    // The PC goes to sleep and comes back.
     history.clear();
-    await loaded.dropClients();
-    for (var i = 0; i < 500 && history.length < 2; i++) {
+    await bridge.dropClients();
+    for (var i = 0; i < 250 && history.length < 2; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 20));
     }
     expect(history, [SimStatus.connecting, SimStatus.connected]);
 
+    // Bridge gone for good: unreachable, retrying.
+    final port = bridge.port;
+    await bridge.stop();
+    await until(SimStatus.unreachable);
+
+    // A bridge that no longer knows the token: pair again.
+    final other = await FakeBridge.start(port: port);
+    await tokens.write('stale');
+    sim.reconnect();
+    await until(SimStatus.unpaired);
+
     await settings.setSimLive(false);
     await until(SimStatus.off);
     sim.dispose();
-    await loaded.stop();
+    await other.stop();
   });
 }

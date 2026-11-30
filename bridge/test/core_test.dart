@@ -185,6 +185,42 @@ void main() {
       await again.closed;
     });
 
+    test('the app-side BridgeClient talks to the real server', () async {
+      final (token, c) = await BridgeClient.pair(
+        host: '127.0.0.1',
+        port: server.port!,
+        code: pairing.code,
+        device: 'Pixel Tablet',
+      );
+      expect(c.welcome.bridgeName, 'Simpit');
+      await _until(() => c.latest != null);
+      expect(c.status.state, SimState.connected);
+      expect(c.latest!.aircraftIcao, 'C172');
+      expect(c.squawk('2000'), isTrue);
+      await c.snapshots
+          .firstWhere((s) => s.transponderCode == 2000)
+          .timeout(const Duration(seconds: 5));
+      await c.close();
+
+      final again = await BridgeClient.connect(
+        host: '127.0.0.1',
+        port: server.port!,
+        token: token,
+        device: 'Pixel Tablet',
+      );
+      expect(again.welcome.bridgeVersion, '0.1.0');
+      await again.close();
+      await expectLater(
+        BridgeClient.connect(
+          host: '127.0.0.1',
+          port: server.port!,
+          token: 'nope',
+          device: 'x',
+        ),
+        throwsA(isA<BridgeRejected>()),
+      );
+    });
+
     test('procedures need a token', () async {
       Future<(int, Object?)> get(String path, [String? token]) async {
         final req = await HttpClient().get('127.0.0.1', server.port!, path);
