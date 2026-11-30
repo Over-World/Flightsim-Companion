@@ -1,0 +1,10 @@
+# Optional: run on Cloudflare Workers instead of (or next to) Docker.
+#   npx wrangler secret put CHARTFOX_CLIENT_ID
+#   npx wrangler secret put OPENAIP_API_KEY
+#   npx wrangler deploy
+name = "fsc-keys"
+main = "src/worker.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+RATE_LIMIT_PER_MINUTE = "60"

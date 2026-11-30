@@ -1,0 +1,14 @@
+# Copy to compose.yaml next to a keys.env file (never commit keys.env):
+#   CHARTFOX_CLIENT_ID=...
+#   OPENAIP_API_KEY=...        (from M6 on)
+#   TRUST_PROXY=true           (behind your reverse proxy)
+services:
+  fsc-keys:
+    build: .
+    image: fsc-keys
+    restart: unless-stopped
+    env_file: keys.env
+    # Only your reverse proxy talks to it; it terminates HTTPS for
+    # fsc-api.over-world.org and forwards to this port.
+    ports:
+      - "127.0.0.1:8080:8080"
