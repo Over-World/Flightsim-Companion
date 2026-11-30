@@ -1,0 +1,39 @@
+name: fsc_bridge
+description: "Flightsim Companion bridge: connects the tablet app to flight simulators."
+publish_to: 'none'
+version: 0.1.0+1
+resolution: workspace
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  fsc_protocol: any
+  fsc_xplane: any
+  material_ui: ^1.11.1
+  intl: any
+  provider: ^6.1.5+1
+  path_provider: ^2.1.6
+  path: ^1.9.1
+  crypto: ^3.0.6
+  # Desktop shell: tray icon, close to tray.
+  tray_manager: ^0.8.3
+  window_manager: ^0.6.0
+  # Found by the tablet via mDNS; pairing by QR code.
+  bonsoir: ^7.1.6
+  qr_flutter: ^4.1.0
+  file_selector: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  generate: true
+  assets:
+    - assets/

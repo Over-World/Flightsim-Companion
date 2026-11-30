@@ -27,6 +27,7 @@ The full roadmap (milestones M1–M7) lives in OpenChamber's project knowledge (
 
 - Pub workspace: the app is the root package; `packages/fsc_protocol` (sim data model `SimSnapshot`/`SimRadio`, bridge WebSocket protocol `BridgeMessage`, `PairingInfo` for the QR code) and `packages/fsc_xplane` (X-Plane web API client; `package:fsc_xplane/testing.dart` has `FakeXPlane`) are pure Dart libraries shared with the desktop bridge. Their tests use `flutter_test` (one resolution for the whole workspace, Flutter pins `test_api`)
 
+- `bridge/` – desktop bridge (Flutter desktop, workspace member): `core/` is pure Dart and tested (`BridgeServer`: HTTP+WebSocket on 8090, `PairingStore`: 6-digit codes and hashed per-tablet tokens, `XPlaneAdapter` behind `SimAdapter`, `ProcedureSource`: CIFP + fix positions); `app/` is the window (`BridgeController`, mDNS via bonsoir, autostart). Tray and window use the native APIs of tray_manager 0.8 / window_manager 0.6 (not `legacy.dart`); on Linux the tray reports no clicks, the menu opens the window
 - `lib/core/` – nav math (great circle, wind triangle), units, morse, theme, settings, router
 - `lib/data/db/` – drift tables and database (`database.g.dart` is generated)
 - `lib/data/navdata/` – OurAirports CSV parser and importer
@@ -63,6 +64,7 @@ for p in packages/*/; do (cd $p && flutter test); done   # package tests
 
 ## Pitfalls
 
+- Workspace: one dependency resolution for app, bridge and packages. A version conflict (e.g. `win32` via `launch_at_startup` vs `wakelock_plus`) blocks everything – prefer small own code over another package.
 - drift_dev skips `database.g.dart` *silently* when `database.dart` contains something it can't handle (e.g. a top-level record-list constant). If the file is missing after `build_runner`, simplify `database.dart`, `rm -rf .dart_tool/build` and rebuild.
 - `Radio` is taken by Material; the sim radio type is `SimRadio`.
 - `flutter_test` disables shadows and draws them as hard black outlines – not a real styling issue in screenshots.
