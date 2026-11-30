@@ -309,8 +309,28 @@ void main() {
       final cached = await repo.watchCached(['EDFE']).first;
       expect(cached.keys, ['cf-1']);
 
+      // A web page: its link, nothing stored.
       await expectLater(
         repo.open(list.firstWhere((c) => c.id == 'cf-3')),
+        throwsA(
+          isA<ChartFoxLink>().having(
+            (e) => e.url.toString(),
+            'url',
+            'https://aip.example/notam.html',
+          ),
+        ),
+      );
+      expect(await charts.bySource('chartfox:cf-3'), isNull);
+      // Without the link (older login): the hint.
+      await expectLater(
+        repo.open(
+          const ChartFoxChart(
+            id: 'cf-4',
+            airport: 'EDFE',
+            name: 'x',
+            type: ChartFoxType.textual,
+          ),
+        ),
         throwsA(
           isA<ChartFoxException>().having(
             (e) => e.error,

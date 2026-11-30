@@ -86,10 +86,21 @@ enum ChartFoxError {
   /// ChartFox doesn't know the airport.
   notFound,
 
-  /// The chart is only a link to a website, no file.
+  /// The chart is only a link to a website, no file, and ChartFox didn't
+  /// send the link (older login without `charts:view_source_url`).
   noFile,
   offline,
   failed,
+}
+
+/// The chart is a web page at [url] (the publisher's site), not a file:
+/// open it in a browser tab.
+class ChartFoxLink implements Exception {
+  const ChartFoxLink(this.url);
+  final Uri url;
+
+  @override
+  String toString() => 'ChartFoxLink($url)';
 }
 
 class ChartFoxException implements Exception {
@@ -238,6 +249,7 @@ class ChartFoxRepository {
       );
 
   /// The app chart for [chart], downloaded if needed; returns its id.
+  /// Throws [ChartFoxLink] for charts that are only a web page.
   /// A cached copy is renewed after [fileLifetime] when ChartFox answers,
   /// and used as it is offline.
   Future<int> open(ChartFoxChart chart) async {
@@ -289,7 +301,14 @@ class ChartFoxRepository {
             (type: f['type'] as int, url: f['url'] as String),
     ]..sort((a, b) => a.type.compareTo(b.type));
     final file = files.firstOrNull;
-    if (file == null) throw const ChartFoxException(ChartFoxError.noFile);
+    if (file == null) {
+      final source = Uri.tryParse('${data['source_url'] ?? ''}');
+      if (source != null &&
+          (source.scheme == 'https' || source.scheme == 'http')) {
+        throw ChartFoxLink(source);
+      }
+      throw const ChartFoxException(ChartFoxError.noFile);
+    }
 
     final url = Uri.parse(file.url);
     // Our token only goes to ChartFox itself, not to a file host.

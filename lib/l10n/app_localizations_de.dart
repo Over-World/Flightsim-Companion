@@ -1936,7 +1936,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get chartFoxNoFile =>
-      'Diese Karte ist bei ChartFox nur ein Link; öffne sie auf chartfox.org.';
+      'Diese Karte ist bei ChartFox nur ein Link. Melde dich neu bei ChartFox an, damit die App solche Links öffnen darf.';
 
   @override
   String get chartFoxRefresh => 'Liste neu laden';

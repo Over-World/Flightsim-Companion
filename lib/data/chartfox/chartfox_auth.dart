@@ -143,7 +143,8 @@ class ChartFoxAuth extends ChangeNotifier {
   static const callbackScheme = 'dev.flightsimcompanion';
   static const redirectUri = '$callbackScheme:/oauth/chartfox';
   static const scopes =
-      'oauth:user:name airports:view charts:index charts:view charts:files';
+      'oauth:user:name airports:view charts:index charts:view charts:files '
+      'charts:view_source_url';
 
   final ServiceCredentials config;
   final ChartFoxTokenStore store;
@@ -261,7 +262,8 @@ class ChartFoxAuth extends ChangeNotifier {
         'grant_type': 'refresh_token',
         'client_id': oauth.clientId,
         'refresh_token': t.refresh!,
-        'scope': scopes,
+        // No scope: the original grant's scopes stay. Asking for more
+        // (e.g. after the app added one) would get the refresh refused.
       });
     } on ChartFoxAuthException catch (e) {
       // Offline: try again later, keep the login.

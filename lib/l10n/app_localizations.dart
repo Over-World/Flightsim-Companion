@@ -3574,7 +3574,7 @@ abstract class AppLocalizations {
   /// No description provided for @chartFoxNoFile.
   ///
   /// In en, this message translates to:
-  /// **'This chart is only a link on ChartFox; open it on chartfox.org.'**
+  /// **'This chart is only a link on ChartFox. Sign in to ChartFox again so the app may open such links.'**
   String get chartFoxNoFile;
 
   /// No description provided for @chartFoxRefresh.

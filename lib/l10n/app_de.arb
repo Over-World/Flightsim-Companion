@@ -578,7 +578,7 @@
   "chartFoxFailed": "ChartFox hat unerwartet geantwortet.",
   "chartFoxNoAirport": "ChartFox hat keine Karten für {airport}.",
   "chartFoxNoCharts": "Keine Karten bei ChartFox.",
-  "chartFoxNoFile": "Diese Karte ist bei ChartFox nur ein Link; öffne sie auf chartfox.org.",
+  "chartFoxNoFile": "Diese Karte ist bei ChartFox nur ein Link. Melde dich neu bei ChartFox an, damit die App solche Links öffnen darf.",
   "chartFoxRefresh": "Liste neu laden",
   "chartFoxAll": "Alle ChartFox-Karten ({count})",
   "chartFoxCredit": "Chart data powered by ChartFox"

@@ -104,7 +104,17 @@ class FakeChartFox {
     }
     if (path == '/v2/charts/cf-3') {
       return _json({
-        'data': {'id': 'cf-3', 'files': [], 'source_url_type': 2},
+        'data': {
+          'id': 'cf-3',
+          'files': [],
+          'source_url_type': 2,
+          'source_url': 'https://aip.example/notam.html',
+        },
+      }, 200);
+    }
+    if (path == '/v2/charts/cf-4') {
+      return _json({
+        'data': {'id': 'cf-4', 'files': [], 'source_url_type': 2},
       }, 200);
     }
     return _json({'message': 'Not found'}, 404);

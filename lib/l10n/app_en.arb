@@ -1037,7 +1037,7 @@
     }
   },
   "chartFoxNoCharts": "No charts on ChartFox.",
-  "chartFoxNoFile": "This chart is only a link on ChartFox; open it on chartfox.org.",
+  "chartFoxNoFile": "This chart is only a link on ChartFox. Sign in to ChartFox again so the app may open such links.",
   "chartFoxRefresh": "Reload list",
   "chartFoxAll": "All ChartFox charts ({count})",
   "@chartFoxAll": {

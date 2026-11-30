@@ -100,6 +100,15 @@ class _ChartFoxSectionState extends State<ChartFoxSection> {
             ? '/charts/$id'
             : '/charts/$id?flight=${widget.flightId}',
       );
+    } on ChartFoxLink catch (link) {
+      // Not a file: the publisher's page, inside the app (Custom Tab).
+      final opened = await launchUrl(
+        link.url,
+        mode: LaunchMode.inAppBrowserView,
+      );
+      if (!opened) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.chartFoxNoFile)));
+      }
     } on ChartFoxException catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(_errorText(l10n, e))));
     } finally {
