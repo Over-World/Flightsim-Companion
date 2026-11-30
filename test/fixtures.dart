@@ -12,6 +12,7 @@ import 'package:flightsim_companion/features/sim/sim_controller.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import 'procedures/cifp_fixture.dart';
 import 'simbrief/ofp_fixture.dart';
 
 /// Egelsbach, Mainz-Finthen and the Frankfurt VOR with a few frequencies.
@@ -145,6 +146,12 @@ Future<int> createFixtureFlight(FlightRepository flights) async {
 /// so EDFE gets it as nearest station), nothing else.
 /// aviationweather.gov and SimBrief (user `pilot`) without the network.
 http.Client fakeWeatherClient() => MockClient((request) async {
+  if (request.url.path.startsWith('/procedures/')) {
+    final icao = request.url.pathSegments.last;
+    return icao == 'EDFE' || icao == 'EDFZ'
+        ? http.Response(procedureBody(icao), 200)
+        : http.Response('{"error":"not found"}', 404);
+  }
   if (request.url.host == 'www.simbrief.com') {
     return request.url.queryParameters['username'] == 'pilot'
         ? http.Response(ofpBody(), 200)

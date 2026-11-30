@@ -23,6 +23,7 @@ part 'database.g.dart';
     Charts,
     ChartAnnotations,
     LogbookEntries,
+    ProcedureCache,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -30,7 +31,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'flightsim_companion'));
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -109,6 +110,10 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 9) {
         await m.addColumn(flights, flights.clearance);
+      }
+      if (from < 10) {
+        await m.addColumn(flights, flights.procedures);
+        await m.createTable(procedureCache);
       }
     },
     beforeOpen: (details) async {

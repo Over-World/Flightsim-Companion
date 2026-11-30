@@ -19,6 +19,7 @@ import '../plan/runway_selector.dart';
 import '../weather/weather_card.dart';
 import '../notes/notes_button.dart';
 import '../../data/db/database.dart';
+import '../plan/procedures_panel.dart';
 import 'clearance_card.dart';
 
 class FlyScreen extends StatelessWidget {
@@ -100,6 +101,7 @@ class FlyScreen extends StatelessWidget {
             ),
           );
           // IFR: the clearance near the top until airborne, then at the end.
+          final beforeTakeoff = flight.takeoffAt == null;
           final clearance = [
             if (flight.rules == FlightRules.ifr)
               ClearanceCard(
@@ -107,7 +109,11 @@ class FlyScreen extends StatelessWidget {
                 data: kb.data!,
               ),
           ];
-          final beforeTakeoff = flight.takeoffAt == null;
+          // IFR: SID before takeoff, STAR and approach afterwards.
+          final procedures = [
+            if (flight.rules == FlightRules.ifr)
+              FlightProceduresCard(kb.data!, arrival: !beforeTakeoff),
+          ];
           final runways = RunwaysCard(
             kb.data!,
             margin: const EdgeInsets.only(bottom: 12),
@@ -143,6 +149,7 @@ class FlyScreen extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(8, 8, 16, 16),
                     children: [
                       leg,
+                      ...procedures,
                       if (beforeTakeoff) ...clearance,
                       ...radios,
                       times,
@@ -158,6 +165,7 @@ class FlyScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
             children: [
               leg,
+              ...procedures,
               if (beforeTakeoff) ...clearance,
               navlog,
               runways,

@@ -3300,6 +3300,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'3000 ft above the field 10 NM out, on a 3° path.'**
   String get descentTargetIfr;
+
+  /// No description provided for @flightTabProcedures.
+  ///
+  /// In en, this message translates to:
+  /// **'Procedures'**
+  String get flightTabProcedures;
+
+  /// No description provided for @proceduresApproach.
+  ///
+  /// In en, this message translates to:
+  /// **'Approach'**
+  String get proceduresApproach;
+
+  /// No description provided for @proceduresTransition.
+  ///
+  /// In en, this message translates to:
+  /// **'Transition'**
+  String get proceduresTransition;
+
+  /// No description provided for @proceduresNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get proceduresNone;
+
+  /// No description provided for @proceduresMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed approach'**
+  String get proceduresMissed;
+
+  /// No description provided for @proceduresHold.
+  ///
+  /// In en, this message translates to:
+  /// **'hold'**
+  String get proceduresHold;
+
+  /// No description provided for @proceduresApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert into route'**
+  String get proceduresApply;
+
+  /// No description provided for @proceduresApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Procedures inserted into the route'**
+  String get proceduresApplied;
+
+  /// No description provided for @proceduresApplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaces the route\'s SID, STAR and approach waypoints with the chosen procedures, with altitudes and constraints. Legs without a fix (e.g. climb to an altitude) and the missed approach stay out of the route.'**
+  String get proceduresApplyHint;
+
+  /// No description provided for @proceduresRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload from X-Plane'**
+  String get proceduresRefresh;
+
+  /// No description provided for @proceduresRunwayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the expected runways in the route to see only matching procedures.'**
+  String get proceduresRunwayHint;
+
+  /// No description provided for @proceduresSource.
+  ///
+  /// In en, this message translates to:
+  /// **'AIRAC {airac} · {source} · loaded {date}'**
+  String proceduresSource(String airac, String source, String date);
+
+  /// No description provided for @proceduresNoHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up the X-Plane connection in the settings first; procedures come from the same PC.'**
+  String get proceduresNoHost;
+
+  /// No description provided for @proceduresUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'The procedure server on the X-Plane PC doesn\'t answer. Start tool/procedure_server.py there and check the port in the settings.'**
+  String get proceduresUnreachable;
+
+  /// No description provided for @proceduresNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'X-Plane has no published procedures for this airport.'**
+  String get proceduresNotFound;
+
+  /// No description provided for @settingsProcedurePort.
+  ///
+  /// In en, this message translates to:
+  /// **'Procedure server port'**
+  String get settingsProcedurePort;
+
+  /// No description provided for @settingsProcedurePortHint.
+  ///
+  /// In en, this message translates to:
+  /// **'SID, STAR and approaches come from X-Plane\'s CIFP data via tool/procedure_server.py on the same PC (default 8088).'**
+  String get settingsProcedurePortHint;
 }
 
 class _AppLocalizationsDelegate

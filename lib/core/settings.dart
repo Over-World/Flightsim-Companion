@@ -85,6 +85,16 @@ class SettingsController extends ChangeNotifier {
   String get simHost => _prefs.getString('simHost') ?? '';
   int get simPort => _prefs.getInt('simPort') ?? defaultSimPort;
 
+  /// Port of `tool/procedure_server.py` on the X-Plane PC ([simHost]).
+  int get procedurePort =>
+      _prefs.getInt('procedurePort') ?? defaultProcedurePort;
+  static const defaultProcedurePort = 8088;
+
+  Future<void> setProcedurePort(int port) async {
+    await _prefs.setInt('procedurePort', port);
+    notifyListeners();
+  }
+
   DateTime? get navdataImportedAt {
     final ms = _prefs.getInt('navdataImportedAt');
     return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);

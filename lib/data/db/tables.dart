@@ -181,6 +181,9 @@ class Flights extends Table {
   /// IFR clearance written on the kneeboard, `Clearance.encode`.
   TextColumn get clearance => text().nullable()();
 
+  /// Chosen SID, STAR, approach and transitions, `ProcedureSelection`.
+  TextColumn get procedures => text().nullable()();
+
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 }
@@ -239,6 +242,17 @@ class ScratchPages extends Table {
   /// JSON-encoded strokes, see `Stroke.toJson`.
   TextColumn get strokes => text().withDefault(const Constant('[]'))();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// Procedures per airport from the PC's procedure server, for offline use
+/// (`ProcedureData.encode`).
+class ProcedureCache extends Table {
+  TextColumn get airportIdent => text()();
+  TextColumn get data => text()();
+  DateTimeColumn get fetchedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {airportIdent};
 }
 
 /// Last METAR/TAF per airport for offline use (`WeatherReport.encode`).

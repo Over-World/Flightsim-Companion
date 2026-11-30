@@ -20,6 +20,7 @@ import 'navlog_table.dart';
 import 'runway_selector.dart';
 import 'wb_panel.dart';
 import '../notes/notes_button.dart';
+import 'procedures_panel.dart';
 
 class FlightEditorScreen extends StatefulWidget {
   const FlightEditorScreen({super.key, required this.flightId});
@@ -117,6 +118,8 @@ class _FlightEditorScreenState extends State<FlightEditorScreen> {
               final fuel = FuelPanel(data);
               final wb = WbPanel(data);
               final charts = _ChartsPanel(data);
+              final ifr = flight.rules == FlightRules.ifr;
+              final procedures = ProceduresPanel(data);
               if (constraints.maxWidth >= 1000) {
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -127,12 +130,20 @@ class _FlightEditorScreenState extends State<FlightEditorScreen> {
                       child: _Tabs(
                         labels: [
                           l10n.flightTabNavlog,
+                          if (ifr) l10n.flightTabProcedures,
                           l10n.flightTabFuel,
                           l10n.flightTabWb,
                           l10n.flightTabWeather,
                           l10n.chartsTitle,
                         ],
-                        children: [navlog, fuel, wb, weather, charts],
+                        children: [
+                          navlog,
+                          if (ifr) procedures,
+                          fuel,
+                          wb,
+                          weather,
+                          charts,
+                        ],
                       ),
                     ),
                   ],
@@ -142,12 +153,21 @@ class _FlightEditorScreenState extends State<FlightEditorScreen> {
                 labels: [
                   l10n.flightTabRoute,
                   l10n.flightTabNavlog,
+                  if (ifr) l10n.flightTabProcedures,
                   l10n.flightTabFuel,
                   l10n.flightTabWb,
                   l10n.flightTabWeather,
                   l10n.chartsTitle,
                 ],
-                children: [route, navlog, fuel, wb, weather, charts],
+                children: [
+                  route,
+                  navlog,
+                  if (ifr) procedures,
+                  fuel,
+                  wb,
+                  weather,
+                  charts,
+                ],
               );
             },
           ),

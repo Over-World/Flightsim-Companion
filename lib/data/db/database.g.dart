@@ -4201,6 +4201,17 @@ class $FlightsTable extends Flights with TableInfo<$FlightsTable, Flight> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _proceduresMeta = const VerificationMeta(
+    'procedures',
+  );
+  @override
+  late final GeneratedColumn<String> procedures = GeneratedColumn<String>(
+    'procedures',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -4258,6 +4269,7 @@ class $FlightsTable extends Flights with TableInfo<$FlightsTable, Flight> {
     track,
     ofp,
     clearance,
+    procedures,
     createdAt,
     updatedAt,
   ];
@@ -4495,6 +4507,12 @@ class $FlightsTable extends Flights with TableInfo<$FlightsTable, Flight> {
         clearance.isAcceptableOrUnknown(data['clearance']!, _clearanceMeta),
       );
     }
+    if (data.containsKey('procedures')) {
+      context.handle(
+        _proceduresMeta,
+        procedures.isAcceptableOrUnknown(data['procedures']!, _proceduresMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -4644,6 +4662,10 @@ class $FlightsTable extends Flights with TableInfo<$FlightsTable, Flight> {
         DriftSqlType.string,
         data['${effectivePrefix}clearance'],
       ),
+      procedures: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}procedures'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -4710,6 +4732,9 @@ class Flight extends DataClass implements Insertable<Flight> {
 
   /// IFR clearance written on the kneeboard, `Clearance.encode`.
   final String? clearance;
+
+  /// Chosen SID, STAR, approach and transitions, `ProcedureSelection`.
+  final String? procedures;
   final DateTime createdAt;
   final DateTime updatedAt;
   const Flight({
@@ -4744,6 +4769,7 @@ class Flight extends DataClass implements Insertable<Flight> {
     required this.track,
     this.ofp,
     this.clearance,
+    this.procedures,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -4831,6 +4857,9 @@ class Flight extends DataClass implements Insertable<Flight> {
     if (!nullToAbsent || clearance != null) {
       map['clearance'] = Variable<String>(clearance);
     }
+    if (!nullToAbsent || procedures != null) {
+      map['procedures'] = Variable<String>(procedures);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -4909,6 +4938,9 @@ class Flight extends DataClass implements Insertable<Flight> {
       clearance: clearance == null && nullToAbsent
           ? const Value.absent()
           : Value(clearance),
+      procedures: procedures == null && nullToAbsent
+          ? const Value.absent()
+          : Value(procedures),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -4961,6 +4993,7 @@ class Flight extends DataClass implements Insertable<Flight> {
       track: serializer.fromJson<String>(json['track']),
       ofp: serializer.fromJson<String?>(json['ofp']),
       clearance: serializer.fromJson<String?>(json['clearance']),
+      procedures: serializer.fromJson<String?>(json['procedures']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -5004,6 +5037,7 @@ class Flight extends DataClass implements Insertable<Flight> {
       'track': serializer.toJson<String>(track),
       'ofp': serializer.toJson<String?>(ofp),
       'clearance': serializer.toJson<String?>(clearance),
+      'procedures': serializer.toJson<String?>(procedures),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -5041,6 +5075,7 @@ class Flight extends DataClass implements Insertable<Flight> {
     String? track,
     Value<String?> ofp = const Value.absent(),
     Value<String?> clearance = const Value.absent(),
+    Value<String?> procedures = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => Flight(
@@ -5091,6 +5126,7 @@ class Flight extends DataClass implements Insertable<Flight> {
     track: track ?? this.track,
     ofp: ofp.present ? ofp.value : this.ofp,
     clearance: clearance.present ? clearance.value : this.clearance,
+    procedures: procedures.present ? procedures.value : this.procedures,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -5161,6 +5197,9 @@ class Flight extends DataClass implements Insertable<Flight> {
       track: data.track.present ? data.track.value : this.track,
       ofp: data.ofp.present ? data.ofp.value : this.ofp,
       clearance: data.clearance.present ? data.clearance.value : this.clearance,
+      procedures: data.procedures.present
+          ? data.procedures.value
+          : this.procedures,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -5200,6 +5239,7 @@ class Flight extends DataClass implements Insertable<Flight> {
           ..write('track: $track, ')
           ..write('ofp: $ofp, ')
           ..write('clearance: $clearance, ')
+          ..write('procedures: $procedures, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -5239,6 +5279,7 @@ class Flight extends DataClass implements Insertable<Flight> {
     track,
     ofp,
     clearance,
+    procedures,
     createdAt,
     updatedAt,
   ]);
@@ -5277,6 +5318,7 @@ class Flight extends DataClass implements Insertable<Flight> {
           other.track == this.track &&
           other.ofp == this.ofp &&
           other.clearance == this.clearance &&
+          other.procedures == this.procedures &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -5313,6 +5355,7 @@ class FlightsCompanion extends UpdateCompanion<Flight> {
   final Value<String> track;
   final Value<String?> ofp;
   final Value<String?> clearance;
+  final Value<String?> procedures;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   const FlightsCompanion({
@@ -5347,6 +5390,7 @@ class FlightsCompanion extends UpdateCompanion<Flight> {
     this.track = const Value.absent(),
     this.ofp = const Value.absent(),
     this.clearance = const Value.absent(),
+    this.procedures = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
@@ -5382,6 +5426,7 @@ class FlightsCompanion extends UpdateCompanion<Flight> {
     this.track = const Value.absent(),
     this.ofp = const Value.absent(),
     this.clearance = const Value.absent(),
+    this.procedures = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   }) : title = Value(title),
@@ -5420,6 +5465,7 @@ class FlightsCompanion extends UpdateCompanion<Flight> {
     Expression<String>? track,
     Expression<String>? ofp,
     Expression<String>? clearance,
+    Expression<String>? procedures,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
   }) {
@@ -5456,6 +5502,7 @@ class FlightsCompanion extends UpdateCompanion<Flight> {
       if (track != null) 'track': track,
       if (ofp != null) 'ofp': ofp,
       if (clearance != null) 'clearance': clearance,
+      if (procedures != null) 'procedures': procedures,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
@@ -5493,6 +5540,7 @@ class FlightsCompanion extends UpdateCompanion<Flight> {
     Value<String>? track,
     Value<String?>? ofp,
     Value<String?>? clearance,
+    Value<String?>? procedures,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
   }) {
@@ -5528,6 +5576,7 @@ class FlightsCompanion extends UpdateCompanion<Flight> {
       track: track ?? this.track,
       ofp: ofp ?? this.ofp,
       clearance: clearance ?? this.clearance,
+      procedures: procedures ?? this.procedures,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -5633,6 +5682,9 @@ class FlightsCompanion extends UpdateCompanion<Flight> {
     if (clearance.present) {
       map['clearance'] = Variable<String>(clearance.value);
     }
+    if (procedures.present) {
+      map['procedures'] = Variable<String>(procedures.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -5676,6 +5728,7 @@ class FlightsCompanion extends UpdateCompanion<Flight> {
           ..write('track: $track, ')
           ..write('ofp: $ofp, ')
           ..write('clearance: $clearance, ')
+          ..write('procedures: $procedures, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -9173,6 +9226,279 @@ class LogbookEntriesCompanion extends UpdateCompanion<LogbookEntry> {
   }
 }
 
+class $ProcedureCacheTable extends ProcedureCache
+    with TableInfo<$ProcedureCacheTable, ProcedureCacheData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProcedureCacheTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _airportIdentMeta = const VerificationMeta(
+    'airportIdent',
+  );
+  @override
+  late final GeneratedColumn<String> airportIdent = GeneratedColumn<String>(
+    'airport_ident',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dataMeta = const VerificationMeta('data');
+  @override
+  late final GeneratedColumn<String> data = GeneratedColumn<String>(
+    'data',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fetchedAtMeta = const VerificationMeta(
+    'fetchedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> fetchedAt = GeneratedColumn<DateTime>(
+    'fetched_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [airportIdent, data, fetchedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'procedure_cache';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ProcedureCacheData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('airport_ident')) {
+      context.handle(
+        _airportIdentMeta,
+        airportIdent.isAcceptableOrUnknown(
+          data['airport_ident']!,
+          _airportIdentMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_airportIdentMeta);
+    }
+    if (data.containsKey('data')) {
+      context.handle(
+        _dataMeta,
+        this.data.isAcceptableOrUnknown(data['data']!, _dataMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dataMeta);
+    }
+    if (data.containsKey('fetched_at')) {
+      context.handle(
+        _fetchedAtMeta,
+        fetchedAt.isAcceptableOrUnknown(data['fetched_at']!, _fetchedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fetchedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {airportIdent};
+  @override
+  ProcedureCacheData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProcedureCacheData(
+      airportIdent: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}airport_ident'],
+      )!,
+      data: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}data'],
+      )!,
+      fetchedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}fetched_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ProcedureCacheTable createAlias(String alias) {
+    return $ProcedureCacheTable(attachedDatabase, alias);
+  }
+}
+
+class ProcedureCacheData extends DataClass
+    implements Insertable<ProcedureCacheData> {
+  final String airportIdent;
+  final String data;
+  final DateTime fetchedAt;
+  const ProcedureCacheData({
+    required this.airportIdent,
+    required this.data,
+    required this.fetchedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['airport_ident'] = Variable<String>(airportIdent);
+    map['data'] = Variable<String>(data);
+    map['fetched_at'] = Variable<DateTime>(fetchedAt);
+    return map;
+  }
+
+  ProcedureCacheCompanion toCompanion(bool nullToAbsent) {
+    return ProcedureCacheCompanion(
+      airportIdent: Value(airportIdent),
+      data: Value(data),
+      fetchedAt: Value(fetchedAt),
+    );
+  }
+
+  factory ProcedureCacheData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProcedureCacheData(
+      airportIdent: serializer.fromJson<String>(json['airportIdent']),
+      data: serializer.fromJson<String>(json['data']),
+      fetchedAt: serializer.fromJson<DateTime>(json['fetchedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'airportIdent': serializer.toJson<String>(airportIdent),
+      'data': serializer.toJson<String>(data),
+      'fetchedAt': serializer.toJson<DateTime>(fetchedAt),
+    };
+  }
+
+  ProcedureCacheData copyWith({
+    String? airportIdent,
+    String? data,
+    DateTime? fetchedAt,
+  }) => ProcedureCacheData(
+    airportIdent: airportIdent ?? this.airportIdent,
+    data: data ?? this.data,
+    fetchedAt: fetchedAt ?? this.fetchedAt,
+  );
+  ProcedureCacheData copyWithCompanion(ProcedureCacheCompanion data) {
+    return ProcedureCacheData(
+      airportIdent: data.airportIdent.present
+          ? data.airportIdent.value
+          : this.airportIdent,
+      data: data.data.present ? data.data.value : this.data,
+      fetchedAt: data.fetchedAt.present ? data.fetchedAt.value : this.fetchedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProcedureCacheData(')
+          ..write('airportIdent: $airportIdent, ')
+          ..write('data: $data, ')
+          ..write('fetchedAt: $fetchedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(airportIdent, data, fetchedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProcedureCacheData &&
+          other.airportIdent == this.airportIdent &&
+          other.data == this.data &&
+          other.fetchedAt == this.fetchedAt);
+}
+
+class ProcedureCacheCompanion extends UpdateCompanion<ProcedureCacheData> {
+  final Value<String> airportIdent;
+  final Value<String> data;
+  final Value<DateTime> fetchedAt;
+  final Value<int> rowid;
+  const ProcedureCacheCompanion({
+    this.airportIdent = const Value.absent(),
+    this.data = const Value.absent(),
+    this.fetchedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProcedureCacheCompanion.insert({
+    required String airportIdent,
+    required String data,
+    required DateTime fetchedAt,
+    this.rowid = const Value.absent(),
+  }) : airportIdent = Value(airportIdent),
+       data = Value(data),
+       fetchedAt = Value(fetchedAt);
+  static Insertable<ProcedureCacheData> custom({
+    Expression<String>? airportIdent,
+    Expression<String>? data,
+    Expression<DateTime>? fetchedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (airportIdent != null) 'airport_ident': airportIdent,
+      if (data != null) 'data': data,
+      if (fetchedAt != null) 'fetched_at': fetchedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProcedureCacheCompanion copyWith({
+    Value<String>? airportIdent,
+    Value<String>? data,
+    Value<DateTime>? fetchedAt,
+    Value<int>? rowid,
+  }) {
+    return ProcedureCacheCompanion(
+      airportIdent: airportIdent ?? this.airportIdent,
+      data: data ?? this.data,
+      fetchedAt: fetchedAt ?? this.fetchedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (airportIdent.present) {
+      map['airport_ident'] = Variable<String>(airportIdent.value);
+    }
+    if (data.present) {
+      map['data'] = Variable<String>(data.value);
+    }
+    if (fetchedAt.present) {
+      map['fetched_at'] = Variable<DateTime>(fetchedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProcedureCacheCompanion(')
+          ..write('airportIdent: $airportIdent, ')
+          ..write('data: $data, ')
+          ..write('fetchedAt: $fetchedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -9195,6 +9521,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $LogbookEntriesTable logbookEntries = $LogbookEntriesTable(this);
+  late final $ProcedureCacheTable procedureCache = $ProcedureCacheTable(this);
   late final Index airportsIdent = Index(
     'airports_ident',
     'CREATE INDEX airports_ident ON airports (ident)',
@@ -9256,6 +9583,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     charts,
     chartAnnotations,
     logbookEntries,
+    procedureCache,
     airportsIdent,
     airportsPosition,
     runwaysAirport,
@@ -11259,6 +11587,7 @@ typedef $$FlightsTableCreateCompanionBuilder = FlightsCompanion Function({
   Value<String> track,
   Value<String?> ofp,
   Value<String?> clearance,
+  Value<String?> procedures,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
 });
@@ -11294,6 +11623,7 @@ typedef $$FlightsTableUpdateCompanionBuilder = FlightsCompanion Function({
   Value<String> track,
   Value<String?> ofp,
   Value<String?> clearance,
+  Value<String?> procedures,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
 });
@@ -11555,6 +11885,11 @@ class $$FlightsTableFilterComposer
 
   ColumnFilters<String> get clearance => $composableBuilder(
     column: $table.clearance,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get procedures => $composableBuilder(
+    column: $table.procedures,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11851,6 +12186,11 @@ class $$FlightsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get procedures => $composableBuilder(
+    column: $table.procedures,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -12015,6 +12355,11 @@ class $$FlightsTableAnnotationComposer
 
   GeneratedColumn<String> get clearance =>
       $composableBuilder(column: $table.clearance, builder: (column) => column);
+
+  GeneratedColumn<String> get procedures => $composableBuilder(
+    column: $table.procedures,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -12211,6 +12556,7 @@ class $$FlightsTableTableManager
                 Value<String> track = const Value.absent(),
                 Value<String?> ofp = const Value.absent(),
                 Value<String?> clearance = const Value.absent(),
+                Value<String?> procedures = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => FlightsCompanion(
@@ -12245,6 +12591,7 @@ class $$FlightsTableTableManager
                 track: track,
                 ofp: ofp,
                 clearance: clearance,
+                procedures: procedures,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),
@@ -12281,6 +12628,7 @@ class $$FlightsTableTableManager
                 Value<String> track = const Value.absent(),
                 Value<String?> ofp = const Value.absent(),
                 Value<String?> clearance = const Value.absent(),
+                Value<String?> procedures = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => FlightsCompanion.insert(
@@ -12315,6 +12663,7 @@ class $$FlightsTableTableManager
                 track: track,
                 ofp: ofp,
                 clearance: clearance,
+                procedures: procedures,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),
@@ -14860,6 +15209,185 @@ typedef $$LogbookEntriesTableProcessedTableManager =
       LogbookEntry,
       PrefetchHooks Function({bool flightId})
     >;
+typedef $$ProcedureCacheTableCreateCompanionBuilder =
+    ProcedureCacheCompanion Function({
+      required String airportIdent,
+      required String data,
+      required DateTime fetchedAt,
+      Value<int> rowid,
+    });
+typedef $$ProcedureCacheTableUpdateCompanionBuilder =
+    ProcedureCacheCompanion Function({
+      Value<String> airportIdent,
+      Value<String> data,
+      Value<DateTime> fetchedAt,
+      Value<int> rowid,
+    });
+
+class $$ProcedureCacheTableFilterComposer
+    extends Composer<_$AppDatabase, $ProcedureCacheTable> {
+  $$ProcedureCacheTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get airportIdent => $composableBuilder(
+    column: $table.airportIdent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get data => $composableBuilder(
+    column: $table.data,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get fetchedAt => $composableBuilder(
+    column: $table.fetchedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ProcedureCacheTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProcedureCacheTable> {
+  $$ProcedureCacheTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get airportIdent => $composableBuilder(
+    column: $table.airportIdent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get data => $composableBuilder(
+    column: $table.data,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get fetchedAt => $composableBuilder(
+    column: $table.fetchedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ProcedureCacheTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProcedureCacheTable> {
+  $$ProcedureCacheTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get airportIdent => $composableBuilder(
+    column: $table.airportIdent,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get data =>
+      $composableBuilder(column: $table.data, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get fetchedAt =>
+      $composableBuilder(column: $table.fetchedAt, builder: (column) => column);
+}
+
+class $$ProcedureCacheTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ProcedureCacheTable,
+          ProcedureCacheData,
+          $$ProcedureCacheTableFilterComposer,
+          $$ProcedureCacheTableOrderingComposer,
+          $$ProcedureCacheTableAnnotationComposer,
+          $$ProcedureCacheTableCreateCompanionBuilder,
+          $$ProcedureCacheTableUpdateCompanionBuilder,
+          (
+            ProcedureCacheData,
+            BaseReferences<
+              _$AppDatabase,
+              $ProcedureCacheTable,
+              ProcedureCacheData
+            >,
+          ),
+          ProcedureCacheData,
+          PrefetchHooks Function()
+        > {
+  $$ProcedureCacheTableTableManager(
+    _$AppDatabase db,
+    $ProcedureCacheTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProcedureCacheTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProcedureCacheTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProcedureCacheTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> airportIdent = const Value.absent(),
+                Value<String> data = const Value.absent(),
+                Value<DateTime> fetchedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProcedureCacheCompanion(
+                airportIdent: airportIdent,
+                data: data,
+                fetchedAt: fetchedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String airportIdent,
+                required String data,
+                required DateTime fetchedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => ProcedureCacheCompanion.insert(
+                airportIdent: airportIdent,
+                data: data,
+                fetchedAt: fetchedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ProcedureCacheTable, ProcedureCacheData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ProcedureCacheTable,
+                    ProcedureCacheData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ProcedureCacheTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ProcedureCacheTable,
+      ProcedureCacheData,
+      $$ProcedureCacheTableFilterComposer,
+      $$ProcedureCacheTableOrderingComposer,
+      $$ProcedureCacheTableAnnotationComposer,
+      $$ProcedureCacheTableCreateCompanionBuilder,
+      $$ProcedureCacheTableUpdateCompanionBuilder,
+      (
+        ProcedureCacheData,
+        BaseReferences<_$AppDatabase, $ProcedureCacheTable, ProcedureCacheData>,
+      ),
+      ProcedureCacheData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -14888,4 +15416,6 @@ class $AppDatabaseManager {
       $$ChartAnnotationsTableTableManager(_db, _db.chartAnnotations);
   $$LogbookEntriesTableTableManager get logbookEntries =>
       $$LogbookEntriesTableTableManager(_db, _db.logbookEntries);
+  $$ProcedureCacheTableTableManager get procedureCache =>
+      $$ProcedureCacheTableTableManager(_db, _db.procedureCache);
 }

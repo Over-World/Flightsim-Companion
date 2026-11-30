@@ -19,6 +19,7 @@ import 'data/repositories/notes_repository.dart';
 import 'features/kneeboard/kneeboard_controller.dart';
 import 'features/kneeboard/screen_awake_keeper.dart';
 import 'data/weather/weather_repository.dart';
+import 'data/procedures/procedure_repository.dart';
 import 'data/simbrief/simbrief_client.dart';
 import 'features/navdata/navdata_controller.dart';
 import 'features/sim/sim_controller.dart';
@@ -54,7 +55,8 @@ class AppScope extends StatelessWidget {
        logbook = LogbookRepository(db),
        charts = ChartsRepository(db, directory: chartsDirectory),
        weather = WeatherRepository(db, client: httpClient),
-       simbrief = SimbriefClient(client: httpClient);
+       simbrief = SimbriefClient(client: httpClient),
+       procedures = ProcedureRepository(db, client: httpClient);
 
   final AppDatabase db;
   final SharedPreferences prefs;
@@ -71,6 +73,7 @@ class AppScope extends StatelessWidget {
   final ChartFileAccess chartFiles;
   final WeatherRepository weather;
   final SimbriefClient simbrief;
+  final ProcedureRepository procedures;
   final Widget child;
 
   @override
@@ -87,6 +90,7 @@ class AppScope extends StatelessWidget {
         Provider.value(value: charts),
         Provider.value(value: chartFiles),
         Provider.value(value: simbrief),
+        Provider.value(value: procedures),
         ChangeNotifierProvider.value(value: settings),
         ChangeNotifierProvider(
           create: (_) => NavdataController(

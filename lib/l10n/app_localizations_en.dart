@@ -1772,4 +1772,63 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get descentTargetIfr =>
       '3000 ft above the field 10 NM out, on a 3° path.';
+
+  @override
+  String get flightTabProcedures => 'Procedures';
+
+  @override
+  String get proceduresApproach => 'Approach';
+
+  @override
+  String get proceduresTransition => 'Transition';
+
+  @override
+  String get proceduresNone => 'None';
+
+  @override
+  String get proceduresMissed => 'Missed approach';
+
+  @override
+  String get proceduresHold => 'hold';
+
+  @override
+  String get proceduresApply => 'Insert into route';
+
+  @override
+  String get proceduresApplied => 'Procedures inserted into the route';
+
+  @override
+  String get proceduresApplyHint =>
+      'Replaces the route\'s SID, STAR and approach waypoints with the chosen procedures, with altitudes and constraints. Legs without a fix (e.g. climb to an altitude) and the missed approach stay out of the route.';
+
+  @override
+  String get proceduresRefresh => 'Reload from X-Plane';
+
+  @override
+  String get proceduresRunwayHint =>
+      'Choose the expected runways in the route to see only matching procedures.';
+
+  @override
+  String proceduresSource(String airac, String source, String date) {
+    return 'AIRAC $airac · $source · loaded $date';
+  }
+
+  @override
+  String get proceduresNoHost =>
+      'Set up the X-Plane connection in the settings first; procedures come from the same PC.';
+
+  @override
+  String get proceduresUnreachable =>
+      'The procedure server on the X-Plane PC doesn\'t answer. Start tool/procedure_server.py there and check the port in the settings.';
+
+  @override
+  String get proceduresNotFound =>
+      'X-Plane has no published procedures for this airport.';
+
+  @override
+  String get settingsProcedurePort => 'Procedure server port';
+
+  @override
+  String get settingsProcedurePortHint =>
+      'SID, STAR and approaches come from X-Plane\'s CIFP data via tool/procedure_server.py on the same PC (default 8088).';
 }

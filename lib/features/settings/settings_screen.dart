@@ -62,6 +62,8 @@ class SettingsScreen extends StatelessWidget {
                     value: settings.simAutomation,
                     onChanged: settings.setSimAutomation,
                   ),
+                  const SizedBox(height: 8),
+                  const ProcedurePortField(),
                 ],
               ),
               _Section(

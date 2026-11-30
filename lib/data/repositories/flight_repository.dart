@@ -247,6 +247,71 @@ class FlightRepository {
     altitudeFt: Value(altitudeFt),
   );
 
+  /// Replaces the route's procedure waypoints (those whose `via` is in
+  /// [replace]) with [departure] after the departure airport and [arrival]
+  /// before the destination. A procedure fix that is already the next
+  /// waypoint of the route is not inserted twice.
+  Future<void> applyProcedures(
+    int flightId, {
+    required List<FlightWaypointsCompanion> departure,
+    required List<FlightWaypointsCompanion> arrival,
+    required Set<String> replace,
+  }) {
+    return _db.transaction(() async {
+      final route = await _route(flightId);
+      if (route.length < 2) return;
+      final middle = [
+        for (final w in route.sublist(1, route.length - 1))
+          if (!replace.contains(w.via)) w,
+      ];
+      for (final w in route) {
+        if (!middle.contains(w) && w != route.first && w != route.last) {
+          await (_db.delete(
+            _db.flightWaypoints,
+          )..where((x) => x.id.equals(w.id))).go();
+        }
+      }
+      // Existing waypoints win over procedure fixes of the same name.
+      final entries = <Object>[
+        route.first,
+        ...departure,
+        ...middle,
+        ...arrival,
+        route.last,
+      ];
+      String ident(Object e) => e is FlightWaypoint
+          ? e.ident
+          : (e as FlightWaypointsCompanion).ident.value;
+      final kept = <Object>[];
+      for (final e in entries) {
+        if (kept.isNotEmpty && ident(kept.last) == ident(e)) {
+          if (kept.last is FlightWaypointsCompanion && e is FlightWaypoint) {
+            kept[kept.length - 1] = e;
+          }
+          continue;
+        }
+        kept.add(e);
+      }
+      final ids = <int>[];
+      for (final (i, e) in kept.indexed) {
+        ids.add(
+          e is FlightWaypoint
+              ? e.id
+              : await _db
+                    .into(_db.flightWaypoints)
+                    .insert(
+                      (e as FlightWaypointsCompanion).copyWith(
+                        flightId: Value(flightId),
+                        sequence: Value(1000 + i),
+                      ),
+                    ),
+        );
+      }
+      await _renumber(ids);
+      await _touch(flightId);
+    });
+  }
+
   /// The flight imported from the OFP with [requestId], if any.
   Future<int?> flightForOfp(String requestId) async {
     if (requestId.isEmpty) return null;

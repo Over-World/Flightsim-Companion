@@ -950,5 +950,35 @@
   "descentRequired": "Required",
   "descentTarget": "Target",
   "descentTargetVfr": "Pattern altitude (field + 1000 ft) 3 NM before the field, on a 3° path.",
-  "descentTargetIfr": "3000 ft above the field 10 NM out, on a 3° path."
+  "descentTargetIfr": "3000 ft above the field 10 NM out, on a 3° path.",
+  "flightTabProcedures": "Procedures",
+  "proceduresApproach": "Approach",
+  "proceduresTransition": "Transition",
+  "proceduresNone": "None",
+  "proceduresMissed": "Missed approach",
+  "proceduresHold": "hold",
+  "proceduresApply": "Insert into route",
+  "proceduresApplied": "Procedures inserted into the route",
+  "proceduresApplyHint": "Replaces the route's SID, STAR and approach waypoints with the chosen procedures, with altitudes and constraints. Legs without a fix (e.g. climb to an altitude) and the missed approach stay out of the route.",
+  "proceduresRefresh": "Reload from X-Plane",
+  "proceduresRunwayHint": "Choose the expected runways in the route to see only matching procedures.",
+  "proceduresSource": "AIRAC {airac} · {source} · loaded {date}",
+  "@proceduresSource": {
+    "placeholders": {
+      "airac": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "proceduresNoHost": "Set up the X-Plane connection in the settings first; procedures come from the same PC.",
+  "proceduresUnreachable": "The procedure server on the X-Plane PC doesn't answer. Start tool/procedure_server.py there and check the port in the settings.",
+  "proceduresNotFound": "X-Plane has no published procedures for this airport.",
+  "settingsProcedurePort": "Procedure server port",
+  "settingsProcedurePortHint": "SID, STAR and approaches come from X-Plane's CIFP data via tool/procedure_server.py on the same PC (default 8088)."
 }

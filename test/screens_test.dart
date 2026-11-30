@@ -537,6 +537,97 @@ void main() {
       await unmount(tester);
     });
 
+    testWidgets('IFR procedures on $name', (tester) async {
+      SharedPreferences.setMockInitialValues({
+        'language': 'en',
+        'onboardingCompleted': true,
+        'simHost': '127.0.0.1',
+      });
+      final router = await pumpApp(tester, size);
+      await tester.runAsync(
+        () => FlightRepository(db).updateFlight(
+          flightId,
+          const FlightsCompanion(
+            rules: Value(FlightRules.ifr),
+            departureRunway: Value('26'),
+            arrivalRunway: Value('26'),
+          ),
+        ),
+      );
+      router.go('/plan/flights/$flightId');
+      await settle(tester);
+      await tester.tap(find.text('Procedures'));
+      await settle(tester);
+      await settle(tester);
+
+      Future<void> choose(String label, String item) async {
+        final field = find.widgetWithText(
+          DropdownButtonFormField<String?>,
+          label,
+        );
+        await tester.ensureVisible(field);
+        await tester.pumpAndSettle();
+        await tester.tap(field);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(item).last);
+        await settle(tester);
+      }
+
+      // Only the SID for runway 26 is offered.
+      await choose('SID', 'TESTD1E');
+      expect(find.text('TESTE1E'), findsNothing);
+      expect(find.text('≤180 kt  ↻'), findsOneWidget);
+      await choose('Approach', 'ILS Z 26  (I26Z)');
+      await choose('Transition', 'ZF500');
+      expect(find.text('Missed approach'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      final apply = find.text('Insert into route');
+      await tester.scrollUntilVisible(
+        find.textContaining('AIRAC 2611'),
+        200,
+        scrollable: find
+            .ancestor(
+              of: find.text('Missed approach'),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.ensureVisible(apply);
+      await tester.pumpAndSettle();
+      await tester.tap(apply);
+      await settle(tester);
+      final route = await tester.runAsync(
+        () => FlightRepository(db).loadFlight(flightId),
+      );
+      expect(
+        [for (final w in route!.waypoints) w.ident],
+        ['EDFE', 'EF100', 'FFM', 'ZF500', 'ZF510', 'ZF520', 'EDFZ'],
+      );
+
+      // The kneeboard shows the SID until takeoff.
+      final context = tester.element(find.byType(Scaffold).first);
+      await tester.runAsync(
+        () => context.read<KneeboardController>().open(flightId),
+      );
+      router.go('/fly');
+      await settle(tester);
+      await settle(tester);
+      expect(find.text('Procedures · EDFE'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text('Procedures · EDFE'),
+            matching: find.byType(Card),
+          ),
+          matching: find.text('TESTD1E'),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await unmount(tester);
+    });
+
     testWidgets('IFR clearance on $name', (tester) async {
       SharedPreferences.setMockInitialValues({
         'language': 'en',

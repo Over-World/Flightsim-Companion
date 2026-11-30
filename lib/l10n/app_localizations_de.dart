@@ -1771,4 +1771,63 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get descentTargetIfr =>
       '3000 ft über dem Platz 10 NM davor, auf einem 3°-Pfad.';
+
+  @override
+  String get flightTabProcedures => 'Verfahren';
+
+  @override
+  String get proceduresApproach => 'Anflug';
+
+  @override
+  String get proceduresTransition => 'Transition';
+
+  @override
+  String get proceduresNone => 'Keine';
+
+  @override
+  String get proceduresMissed => 'Fehlanflug';
+
+  @override
+  String get proceduresHold => 'Warteschleife';
+
+  @override
+  String get proceduresApply => 'In Route übernehmen';
+
+  @override
+  String get proceduresApplied => 'Verfahren in die Route übernommen';
+
+  @override
+  String get proceduresApplyHint =>
+      'Ersetzt die SID-, STAR- und Anflug-Wegpunkte der Route durch die gewählten Verfahren, mit Höhen und Beschränkungen. Abschnitte ohne Fix (z. B. Steigflug auf eine Höhe) und der Fehlanflug kommen nicht in die Route.';
+
+  @override
+  String get proceduresRefresh => 'Neu aus X-Plane laden';
+
+  @override
+  String get proceduresRunwayHint =>
+      'Wähle in der Route die erwarteten Pisten, um nur passende Verfahren zu sehen.';
+
+  @override
+  String proceduresSource(String airac, String source, String date) {
+    return 'AIRAC $airac · $source · geladen $date';
+  }
+
+  @override
+  String get proceduresNoHost =>
+      'Richte zuerst in den Einstellungen die X-Plane-Verbindung ein; die Verfahren kommen vom selben PC.';
+
+  @override
+  String get proceduresUnreachable =>
+      'Der Verfahrensdienst auf dem X-Plane-PC antwortet nicht. Starte dort tool/procedure_server.py und prüfe den Port in den Einstellungen.';
+
+  @override
+  String get proceduresNotFound =>
+      'X-Plane hat für diesen Platz keine veröffentlichten Verfahren.';
+
+  @override
+  String get settingsProcedurePort => 'Port des Verfahrensdienstes';
+
+  @override
+  String get settingsProcedurePortHint =>
+      'SID, STAR und Anflüge kommen aus den CIFP-Daten von X-Plane über tool/procedure_server.py auf demselben PC (Standard 8088).';
 }

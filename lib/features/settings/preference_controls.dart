@@ -197,6 +197,50 @@ class DefaultAircraftField extends StatelessWidget {
   }
 }
 
+/// Port of the procedure server on the X-Plane PC.
+class ProcedurePortField extends StatefulWidget {
+  const ProcedurePortField({super.key});
+
+  @override
+  State<ProcedurePortField> createState() => _ProcedurePortFieldState();
+}
+
+class _ProcedurePortFieldState extends State<ProcedurePortField> {
+  late final SettingsController _settings = context.read<SettingsController>();
+  late final _controller = TextEditingController(
+    text: '${_settings.procedurePort}',
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _save(String text) => _settings.setProcedurePort(
+    int.tryParse(text) ?? SettingsController.defaultProcedurePort,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Focus(
+      onFocusChange: (f) => f ? null : _save(_controller.text),
+      child: TextField(
+        controller: _controller,
+        keyboardType: TextInputType.number,
+        decoration: InputDecoration(
+          labelText: l10n.settingsProcedurePort,
+          helperText: l10n.settingsProcedurePortHint,
+          helperMaxLines: 4,
+          prefixIcon: const Icon(Icons.alt_route),
+        ),
+        onSubmitted: _save,
+      ),
+    );
+  }
+}
+
 class SimbriefField extends StatefulWidget {
   const SimbriefField({super.key});
 
