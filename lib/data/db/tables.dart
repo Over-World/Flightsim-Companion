@@ -178,6 +178,9 @@ class Flights extends Table {
   /// Imported operational flight plan, `OfpSummary.encode`.
   TextColumn get ofp => text().nullable()();
 
+  /// IFR clearance written on the kneeboard, `Clearance.encode`.
+  TextColumn get clearance => text().nullable()();
+
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 }

@@ -512,5 +512,17 @@
   "holdingLegTime": "Inbound-Schenkel",
   "holdingMaxIas": "Max. IAS (ICAO)",
   "holdingNearBoundary": "Weniger als 5° von einer Sektorgrenze entfernt: Das benachbarte Verfahren ist ebenso zulässig.",
-  "holdingDiagramHint": "Norden oben. Blau: Warteschleife; Pfeil und Linie: dein Anflug und Einflug. Kurse und Wind in derselben Bezugsrichtung eingeben (meist missweisend, wie im ATIS). Outbound: dreifache Windkorrektur des Inbound-Kurses; Zeit ab querab Fix."
+  "holdingDiagramHint": "Norden oben. Blau: Warteschleife; Pfeil und Linie: dein Anflug und Einflug. Kurse und Wind in derselben Bezugsrichtung eingeben (meist missweisend, wie im ATIS). Outbound: dreifache Windkorrektur des Inbound-Kurses; Zeit ab querab Fix.",
+  "clearanceTitle": "Freigabe (CRAFT)",
+  "clearanceLimit": "Freigabegrenze",
+  "clearanceRoute": "Route / SID",
+  "clearanceRouteHint": "z. B. eine SID, „as filed“ oder Radarvektoren",
+  "clearanceAltitude": "Anfangsflughöhe",
+  "clearanceCruise": "Geplant: {altitude}",
+  "clearanceFrequency": "Abflugfrequenz",
+  "clearanceFrequencyInvalid": "COM-Frequenz zwischen 118,000 und 136,990",
+  "clearanceSquawk": "Transpondercode",
+  "clearanceReadback": "Readback",
+  "clearanceSetSquawk": "{code} setzen",
+  "clearanceSquawkSet": "Transponder {code}"
 }

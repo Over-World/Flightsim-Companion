@@ -537,6 +537,73 @@ void main() {
       await unmount(tester);
     });
 
+    testWidgets('IFR clearance on $name', (tester) async {
+      SharedPreferences.setMockInitialValues({
+        'language': 'en',
+        'onboardingCompleted': true,
+        'simHost': '127.0.0.1',
+      });
+      final router = await pumpApp(tester, size);
+      final context = tester.element(find.byType(Scaffold).first);
+      final kb = context.read<KneeboardController>();
+      await tester.runAsync(() => kb.open(flightId));
+      router.go('/fly');
+      await settle(tester);
+      // VFR flights have no clearance card.
+      expect(find.text('Clearance (CRAFT)'), findsNothing);
+
+      await tester.runAsync(
+        () => FlightRepository(db).updateFlight(
+          flightId,
+          const FlightsCompanion(rules: Value(FlightRules.ifr)),
+        ),
+      );
+      await settle(tester);
+      simSession.send(simAt(49.96, 8.6458, parkingBrake: true));
+      await tester.pump(const Duration(milliseconds: 300));
+      final card = find.ancestor(
+        of: find.text('Clearance (CRAFT)'),
+        matching: find.byType(Card),
+      );
+      await tester.ensureVisible(card);
+      await tester.pumpAndSettle();
+      final fields = find.descendant(
+        of: card,
+        matching: find.byType(TextField),
+      );
+      // Clearance limit prefilled with the destination.
+      expect(tester.widget<TextField>(fields.at(0)).controller!.text, 'EDFZ');
+      await tester.enterText(fields.at(1), 'as filed');
+      await tester.enterText(fields.at(2), '3000');
+      await tester.enterText(fields.at(3), '119.150');
+      await tester.enterText(fields.at(4), '4791');
+      await settle(tester);
+      // 8 and 9 are no transponder digits.
+      expect(tester.widget<TextField>(fields.at(4)).controller!.text, '471');
+      await tester.enterText(fields.at(4), '4711');
+      await settle(tester);
+      expect(
+        find.text(
+          'Cleared to EDFZ, as filed, climb 3000 ft, departure 119.150, '
+          'squawk 4711',
+        ),
+        findsOneWidget,
+      );
+      final button = find.text('Squawk 4711');
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+      await tester.tap(button);
+      await tester.pump();
+      expect(simSession.squawks, ['4711']);
+
+      final saved = await tester.runAsync(
+        () => FlightRepository(db).loadFlight(flightId),
+      );
+      expect(saved!.flight.clearance, contains('"squawk":"4711"'));
+      expect(tester.takeException(), isNull);
+      await unmount(tester);
+    });
+
     testWidgets('kneeboard with X-Plane on $name', (tester) async {
       SharedPreferences.setMockInitialValues({
         'language': 'en',

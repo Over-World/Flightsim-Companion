@@ -515,6 +515,7 @@ class FlightRepository {
           touchdownFpm: Value(null),
           touchdownG: Value(null),
           track: Value('[]'),
+          clearance: Value(null),
         ),
       );
     });

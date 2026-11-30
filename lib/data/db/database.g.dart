@@ -4190,6 +4190,17 @@ class $FlightsTable extends Flights with TableInfo<$FlightsTable, Flight> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _clearanceMeta = const VerificationMeta(
+    'clearance',
+  );
+  @override
+  late final GeneratedColumn<String> clearance = GeneratedColumn<String>(
+    'clearance',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -4246,6 +4257,7 @@ class $FlightsTable extends Flights with TableInfo<$FlightsTable, Flight> {
     touchdownG,
     track,
     ofp,
+    clearance,
     createdAt,
     updatedAt,
   ];
@@ -4477,6 +4489,12 @@ class $FlightsTable extends Flights with TableInfo<$FlightsTable, Flight> {
         ofp.isAcceptableOrUnknown(data['ofp']!, _ofpMeta),
       );
     }
+    if (data.containsKey('clearance')) {
+      context.handle(
+        _clearanceMeta,
+        clearance.isAcceptableOrUnknown(data['clearance']!, _clearanceMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -4622,6 +4640,10 @@ class $FlightsTable extends Flights with TableInfo<$FlightsTable, Flight> {
         DriftSqlType.string,
         data['${effectivePrefix}ofp'],
       ),
+      clearance: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}clearance'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -4685,6 +4707,9 @@ class Flight extends DataClass implements Insertable<Flight> {
 
   /// Imported operational flight plan, `OfpSummary.encode`.
   final String? ofp;
+
+  /// IFR clearance written on the kneeboard, `Clearance.encode`.
+  final String? clearance;
   final DateTime createdAt;
   final DateTime updatedAt;
   const Flight({
@@ -4718,6 +4743,7 @@ class Flight extends DataClass implements Insertable<Flight> {
     this.touchdownG,
     required this.track,
     this.ofp,
+    this.clearance,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -4802,6 +4828,9 @@ class Flight extends DataClass implements Insertable<Flight> {
     if (!nullToAbsent || ofp != null) {
       map['ofp'] = Variable<String>(ofp);
     }
+    if (!nullToAbsent || clearance != null) {
+      map['clearance'] = Variable<String>(clearance);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -4877,6 +4906,9 @@ class Flight extends DataClass implements Insertable<Flight> {
           : Value(touchdownG),
       track: Value(track),
       ofp: ofp == null && nullToAbsent ? const Value.absent() : Value(ofp),
+      clearance: clearance == null && nullToAbsent
+          ? const Value.absent()
+          : Value(clearance),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -4928,6 +4960,7 @@ class Flight extends DataClass implements Insertable<Flight> {
       touchdownG: serializer.fromJson<double?>(json['touchdownG']),
       track: serializer.fromJson<String>(json['track']),
       ofp: serializer.fromJson<String?>(json['ofp']),
+      clearance: serializer.fromJson<String?>(json['clearance']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -4970,6 +5003,7 @@ class Flight extends DataClass implements Insertable<Flight> {
       'touchdownG': serializer.toJson<double?>(touchdownG),
       'track': serializer.toJson<String>(track),
       'ofp': serializer.toJson<String?>(ofp),
+      'clearance': serializer.toJson<String?>(clearance),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -5006,6 +5040,7 @@ class Flight extends DataClass implements Insertable<Flight> {
     Value<double?> touchdownG = const Value.absent(),
     String? track,
     Value<String?> ofp = const Value.absent(),
+    Value<String?> clearance = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => Flight(
@@ -5055,6 +5090,7 @@ class Flight extends DataClass implements Insertable<Flight> {
     touchdownG: touchdownG.present ? touchdownG.value : this.touchdownG,
     track: track ?? this.track,
     ofp: ofp.present ? ofp.value : this.ofp,
+    clearance: clearance.present ? clearance.value : this.clearance,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -5124,6 +5160,7 @@ class Flight extends DataClass implements Insertable<Flight> {
           : this.touchdownG,
       track: data.track.present ? data.track.value : this.track,
       ofp: data.ofp.present ? data.ofp.value : this.ofp,
+      clearance: data.clearance.present ? data.clearance.value : this.clearance,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -5162,6 +5199,7 @@ class Flight extends DataClass implements Insertable<Flight> {
           ..write('touchdownG: $touchdownG, ')
           ..write('track: $track, ')
           ..write('ofp: $ofp, ')
+          ..write('clearance: $clearance, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -5200,6 +5238,7 @@ class Flight extends DataClass implements Insertable<Flight> {
     touchdownG,
     track,
     ofp,
+    clearance,
     createdAt,
     updatedAt,
   ]);
@@ -5237,6 +5276,7 @@ class Flight extends DataClass implements Insertable<Flight> {
           other.touchdownG == this.touchdownG &&
           other.track == this.track &&
           other.ofp == this.ofp &&
+          other.clearance == this.clearance &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -5272,6 +5312,7 @@ class FlightsCompanion extends UpdateCompanion<Flight> {
   final Value<double?> touchdownG;
   final Value<String> track;
   final Value<String?> ofp;
+  final Value<String?> clearance;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   const FlightsCompanion({
@@ -5305,6 +5346,7 @@ class FlightsCompanion extends UpdateCompanion<Flight> {
     this.touchdownG = const Value.absent(),
     this.track = const Value.absent(),
     this.ofp = const Value.absent(),
+    this.clearance = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
@@ -5339,6 +5381,7 @@ class FlightsCompanion extends UpdateCompanion<Flight> {
     this.touchdownG = const Value.absent(),
     this.track = const Value.absent(),
     this.ofp = const Value.absent(),
+    this.clearance = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   }) : title = Value(title),
@@ -5376,6 +5419,7 @@ class FlightsCompanion extends UpdateCompanion<Flight> {
     Expression<double>? touchdownG,
     Expression<String>? track,
     Expression<String>? ofp,
+    Expression<String>? clearance,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
   }) {
@@ -5411,6 +5455,7 @@ class FlightsCompanion extends UpdateCompanion<Flight> {
       if (touchdownG != null) 'touchdown_g': touchdownG,
       if (track != null) 'track': track,
       if (ofp != null) 'ofp': ofp,
+      if (clearance != null) 'clearance': clearance,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
@@ -5447,6 +5492,7 @@ class FlightsCompanion extends UpdateCompanion<Flight> {
     Value<double?>? touchdownG,
     Value<String>? track,
     Value<String?>? ofp,
+    Value<String?>? clearance,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
   }) {
@@ -5481,6 +5527,7 @@ class FlightsCompanion extends UpdateCompanion<Flight> {
       touchdownG: touchdownG ?? this.touchdownG,
       track: track ?? this.track,
       ofp: ofp ?? this.ofp,
+      clearance: clearance ?? this.clearance,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -5583,6 +5630,9 @@ class FlightsCompanion extends UpdateCompanion<Flight> {
     if (ofp.present) {
       map['ofp'] = Variable<String>(ofp.value);
     }
+    if (clearance.present) {
+      map['clearance'] = Variable<String>(clearance.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -5625,6 +5675,7 @@ class FlightsCompanion extends UpdateCompanion<Flight> {
           ..write('touchdownG: $touchdownG, ')
           ..write('track: $track, ')
           ..write('ofp: $ofp, ')
+          ..write('clearance: $clearance, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -11207,6 +11258,7 @@ typedef $$FlightsTableCreateCompanionBuilder = FlightsCompanion Function({
   Value<double?> touchdownG,
   Value<String> track,
   Value<String?> ofp,
+  Value<String?> clearance,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
 });
@@ -11241,6 +11293,7 @@ typedef $$FlightsTableUpdateCompanionBuilder = FlightsCompanion Function({
   Value<double?> touchdownG,
   Value<String> track,
   Value<String?> ofp,
+  Value<String?> clearance,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
 });
@@ -11497,6 +11550,11 @@ class $$FlightsTableFilterComposer
 
   ColumnFilters<String> get ofp => $composableBuilder(
     column: $table.ofp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get clearance => $composableBuilder(
+    column: $table.clearance,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11788,6 +11846,11 @@ class $$FlightsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get clearance => $composableBuilder(
+    column: $table.clearance,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -11949,6 +12012,9 @@ class $$FlightsTableAnnotationComposer
 
   GeneratedColumn<String> get ofp =>
       $composableBuilder(column: $table.ofp, builder: (column) => column);
+
+  GeneratedColumn<String> get clearance =>
+      $composableBuilder(column: $table.clearance, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -12144,6 +12210,7 @@ class $$FlightsTableTableManager
                 Value<double?> touchdownG = const Value.absent(),
                 Value<String> track = const Value.absent(),
                 Value<String?> ofp = const Value.absent(),
+                Value<String?> clearance = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => FlightsCompanion(
@@ -12177,6 +12244,7 @@ class $$FlightsTableTableManager
                 touchdownG: touchdownG,
                 track: track,
                 ofp: ofp,
+                clearance: clearance,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),
@@ -12212,6 +12280,7 @@ class $$FlightsTableTableManager
                 Value<double?> touchdownG = const Value.absent(),
                 Value<String> track = const Value.absent(),
                 Value<String?> ofp = const Value.absent(),
+                Value<String?> clearance = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => FlightsCompanion.insert(
@@ -12245,6 +12314,7 @@ class $$FlightsTableTableManager
                 touchdownG: touchdownG,
                 track: track,
                 ofp: ofp,
+                clearance: clearance,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),

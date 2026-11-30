@@ -28,6 +28,9 @@ abstract final class XPlaneDatarefs {
 
   static const _radios = 'sim/cockpit2/radios/actuators';
 
+  /// Squawk as a decimal number with the code's digits (1200 = 1200).
+  static const transponder = '$_radios/transponder_code';
+
   /// Dataref of a radio's active or standby frequency.
   static String radio(SimRadio r, {required bool standby}) {
     final n = '${r.kind.name}${r.number}';
@@ -66,6 +69,7 @@ abstract final class XPlaneDatarefs {
       radio(r, standby: false),
       radio(r, standby: true),
     ],
+    transponder,
   ];
 
   /// Builds a snapshot from the latest value of each dataref (by name).
@@ -99,6 +103,7 @@ abstract final class XPlaneDatarefs {
       },
       parkingBrake: flag(parkingBrake),
       aircraftIcao: _text(v[aircraftIcao]),
+      transponderCode: raw(transponder),
       radios: {
         for (final r in SimRadio.all)
           r: RadioTuning(

@@ -1,5 +1,8 @@
 enum RadioKind { com, nav, adf }
 
+/// A transponder code: four digits 0–7, e.g. `7000`.
+bool isValidSquawk(String code) => RegExp(r'^[0-7]{4}$').hasMatch(code);
+
 /// A radio of the simulated aircraft, e.g. COM1 or NAV2.
 class SimRadio {
   const SimRadio(this.kind, this.number);
@@ -66,6 +69,7 @@ class SimSnapshot {
     this.parkingBrake = false,
     this.aircraftIcao,
     this.radios = const {},
+    this.transponderCode,
   });
 
   final double? latitude;
@@ -86,6 +90,9 @@ class SimSnapshot {
   final bool parkingBrake;
   final String? aircraftIcao;
   final Map<SimRadio, RadioTuning> radios;
+
+  /// Squawk as its four digits, e.g. 7000.
+  final int? transponderCode;
 
   bool get hasPosition => latitude != null && longitude != null;
 }

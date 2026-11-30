@@ -18,6 +18,8 @@ import '../sim/sim_widgets.dart';
 import '../plan/runway_selector.dart';
 import '../weather/weather_card.dart';
 import '../notes/notes_button.dart';
+import '../../data/db/database.dart';
+import 'clearance_card.dart';
 
 class FlyScreen extends StatelessWidget {
   const FlyScreen({super.key});
@@ -97,6 +99,15 @@ class FlyScreen extends StatelessWidget {
               ],
             ),
           );
+          // IFR: the clearance near the top until airborne, then at the end.
+          final clearance = [
+            if (flight.rules == FlightRules.ifr)
+              ClearanceCard(
+                key: ValueKey('clearance-${flight.id}'),
+                data: kb.data!,
+              ),
+          ];
+          final beforeTakeoff = flight.takeoffAt == null;
           final runways = RunwaysCard(
             kb.data!,
             margin: const EdgeInsets.only(bottom: 12),
@@ -130,7 +141,14 @@ class FlyScreen extends StatelessWidget {
                   flex: 4,
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(8, 8, 16, 16),
-                    children: [leg, ...radios, times, charts],
+                    children: [
+                      leg,
+                      if (beforeTakeoff) ...clearance,
+                      ...radios,
+                      times,
+                      charts,
+                      if (!beforeTakeoff) ...clearance,
+                    ],
                   ),
                 ),
               ],
@@ -140,6 +158,7 @@ class FlyScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
             children: [
               leg,
+              if (beforeTakeoff) ...clearance,
               navlog,
               runways,
               charts,
@@ -147,6 +166,7 @@ class FlyScreen extends StatelessWidget {
               ...radios,
               frequencies,
               times,
+              if (!beforeTakeoff) ...clearance,
             ],
           );
         },

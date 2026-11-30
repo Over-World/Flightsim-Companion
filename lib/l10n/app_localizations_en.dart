@@ -1703,4 +1703,47 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get holdingDiagramHint =>
       'North up. Blue: holding pattern; arrow and line: your arrival and entry. Enter courses and wind in the same reference (usually magnetic, as in the ATIS). Outbound: three times the inbound wind correction; time from abeam the fix.';
+
+  @override
+  String get clearanceTitle => 'Clearance (CRAFT)';
+
+  @override
+  String get clearanceLimit => 'Clearance limit';
+
+  @override
+  String get clearanceRoute => 'Route / SID';
+
+  @override
+  String get clearanceRouteHint => 'e.g. a SID, \"as filed\" or radar vectors';
+
+  @override
+  String get clearanceAltitude => 'Initial altitude';
+
+  @override
+  String clearanceCruise(String altitude) {
+    return 'Filed: $altitude';
+  }
+
+  @override
+  String get clearanceFrequency => 'Departure frequency';
+
+  @override
+  String get clearanceFrequencyInvalid =>
+      'COM frequency between 118.000 and 136.990';
+
+  @override
+  String get clearanceSquawk => 'Squawk';
+
+  @override
+  String get clearanceReadback => 'Readback';
+
+  @override
+  String clearanceSetSquawk(String code) {
+    return 'Squawk $code';
+  }
+
+  @override
+  String clearanceSquawkSet(String code) {
+    return 'Transponder $code';
+  }
 }

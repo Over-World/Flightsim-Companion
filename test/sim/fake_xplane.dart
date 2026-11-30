@@ -161,4 +161,5 @@ Map<String, Object?> parkedAtEgelsbach() => {
   'sim/cockpit2/radios/actuators/nav2_standby_frequency_hz': 10800,
   'sim/cockpit2/radios/actuators/adf1_frequency_hz': 386,
   'sim/cockpit2/radios/actuators/adf1_standby_frequency_hz': 400,
+  'sim/cockpit2/radios/actuators/transponder_code': 7000,
 };

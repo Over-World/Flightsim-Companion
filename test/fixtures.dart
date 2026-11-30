@@ -216,6 +216,7 @@ class FakeSimSession implements SimSession {
   final _snapshots = StreamController<SimSnapshot>.broadcast();
   final _done = Completer<Object?>();
   final tuned = <(SimRadio, int, bool)>[];
+  final squawks = <String>[];
   SimSnapshot? latest;
 
   void send(SimSnapshot s) {
@@ -241,6 +242,12 @@ class FakeSimSession implements SimSession {
 
   @override
   bool swap(SimRadio radio) => tune(radio, 0, standby: false);
+  @override
+  bool squawk(String code) {
+    squawks.add(code);
+    return true;
+  }
+
   @override
   Future<void> close() async => drop();
 }

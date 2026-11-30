@@ -3180,6 +3180,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'North up. Blue: holding pattern; arrow and line: your arrival and entry. Enter courses and wind in the same reference (usually magnetic, as in the ATIS). Outbound: three times the inbound wind correction; time from abeam the fix.'**
   String get holdingDiagramHint;
+
+  /// No description provided for @clearanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clearance (CRAFT)'**
+  String get clearanceTitle;
+
+  /// No description provided for @clearanceLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Clearance limit'**
+  String get clearanceLimit;
+
+  /// No description provided for @clearanceRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Route / SID'**
+  String get clearanceRoute;
+
+  /// No description provided for @clearanceRouteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. a SID, \"as filed\" or radar vectors'**
+  String get clearanceRouteHint;
+
+  /// No description provided for @clearanceAltitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Initial altitude'**
+  String get clearanceAltitude;
+
+  /// No description provided for @clearanceCruise.
+  ///
+  /// In en, this message translates to:
+  /// **'Filed: {altitude}'**
+  String clearanceCruise(String altitude);
+
+  /// No description provided for @clearanceFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Departure frequency'**
+  String get clearanceFrequency;
+
+  /// No description provided for @clearanceFrequencyInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'COM frequency between 118.000 and 136.990'**
+  String get clearanceFrequencyInvalid;
+
+  /// No description provided for @clearanceSquawk.
+  ///
+  /// In en, this message translates to:
+  /// **'Squawk'**
+  String get clearanceSquawk;
+
+  /// No description provided for @clearanceReadback.
+  ///
+  /// In en, this message translates to:
+  /// **'Readback'**
+  String get clearanceReadback;
+
+  /// No description provided for @clearanceSetSquawk.
+  ///
+  /// In en, this message translates to:
+  /// **'Squawk {code}'**
+  String clearanceSetSquawk(String code);
+
+  /// No description provided for @clearanceSquawkSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Transponder {code}'**
+  String clearanceSquawkSet(String code);
 }
 
 class _AppLocalizationsDelegate

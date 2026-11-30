@@ -119,6 +119,19 @@ class XPlaneLiveSession {
     return true;
   }
 
+  /// Sets the transponder code, e.g. `'4711'`; `false` for an invalid code
+  /// or a sim without the dataref.
+  bool squawk(String code) {
+    final id = _ids[XPlaneDatarefs.transponder];
+    if (id == null || !isValidSquawk(code)) return false;
+    _send('dataref_set_values', {
+      'datarefs': [
+        {'id': id, 'value': int.parse(code)},
+      ],
+    });
+    return true;
+  }
+
   /// Exchanges active and standby frequency of [radio].
   bool swap(SimRadio radio) {
     final t = _latest?.radios[radio];

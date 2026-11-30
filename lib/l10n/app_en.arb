@@ -909,5 +909,38 @@
   "holdingLegTime": "Inbound leg",
   "holdingMaxIas": "Max. IAS (ICAO)",
   "holdingNearBoundary": "Within 5° of a sector boundary: the neighbouring entry is also acceptable.",
-  "holdingDiagramHint": "North up. Blue: holding pattern; arrow and line: your arrival and entry. Enter courses and wind in the same reference (usually magnetic, as in the ATIS). Outbound: three times the inbound wind correction; time from abeam the fix."
+  "holdingDiagramHint": "North up. Blue: holding pattern; arrow and line: your arrival and entry. Enter courses and wind in the same reference (usually magnetic, as in the ATIS). Outbound: three times the inbound wind correction; time from abeam the fix.",
+  "clearanceTitle": "Clearance (CRAFT)",
+  "clearanceLimit": "Clearance limit",
+  "clearanceRoute": "Route / SID",
+  "clearanceRouteHint": "e.g. a SID, \"as filed\" or radar vectors",
+  "clearanceAltitude": "Initial altitude",
+  "clearanceCruise": "Filed: {altitude}",
+  "@clearanceCruise": {
+    "placeholders": {
+      "altitude": {
+        "type": "String"
+      }
+    }
+  },
+  "clearanceFrequency": "Departure frequency",
+  "clearanceFrequencyInvalid": "COM frequency between 118.000 and 136.990",
+  "clearanceSquawk": "Squawk",
+  "clearanceReadback": "Readback",
+  "clearanceSetSquawk": "Squawk {code}",
+  "@clearanceSetSquawk": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "clearanceSquawkSet": "Transponder {code}",
+  "@clearanceSquawkSet": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  }
 }

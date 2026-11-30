@@ -53,6 +53,15 @@ void main() {
       (s) => s.radios[SimRadio.com1]!.standby == 119150,
     );
     expect(session.latest!.radios[SimRadio.com1]!.active, 121730);
+
+    expect(session.latest!.transponderCode, 7000);
+    expect(session.squawk('7800'), isFalse, reason: 'no 8 on a transponder');
+    expect(session.squawk('4711'), isTrue);
+    await session.snapshots.firstWhere((s) => s.transponderCode == 4711);
+    expect(xp.writes.last, (
+      'sim/cockpit2/radios/actuators/transponder_code',
+      4711,
+    ));
     await session.close();
   });
 

@@ -16,6 +16,9 @@ abstract interface class SimSession {
   Future<Object?> get done;
   bool tune(SimRadio radio, int khz, {required bool standby});
   bool swap(SimRadio radio);
+
+  /// Sets the transponder code (four digits 0–7).
+  bool squawk(String code);
   Future<void> close();
 }
 
@@ -37,6 +40,8 @@ class _XPlaneSession implements SimSession {
       _live.tune(radio, khz, standby: standby);
   @override
   bool swap(SimRadio radio) => _live.swap(radio);
+  @override
+  bool squawk(String code) => _live.squawk(code);
   @override
   Future<void> close() => _live.close();
 }
@@ -182,6 +187,8 @@ class SimController extends ChangeNotifier {
       _session?.tune(radio, khz, standby: standby) ?? false;
 
   bool swap(SimRadio radio) => _session?.swap(radio) ?? false;
+
+  bool squawk(String code) => _session?.squawk(code) ?? false;
 
   /// Try again now instead of waiting for the next retry.
   void reconnect() {

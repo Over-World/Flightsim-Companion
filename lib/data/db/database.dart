@@ -30,7 +30,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'flightsim_companion'));
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -106,6 +106,9 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(flightWaypoints, flightWaypoints.via);
         await m.addColumn(flightWaypoints, flightWaypoints.tasKt);
         await m.addColumn(flightWaypoints, flightWaypoints.fuelFlowLph);
+      }
+      if (from < 9) {
+        await m.addColumn(flights, flights.clearance);
       }
     },
     beforeOpen: (details) async {

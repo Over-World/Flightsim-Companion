@@ -1701,4 +1701,48 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get holdingDiagramHint =>
       'Norden oben. Blau: Warteschleife; Pfeil und Linie: dein Anflug und Einflug. Kurse und Wind in derselben Bezugsrichtung eingeben (meist missweisend, wie im ATIS). Outbound: dreifache Windkorrektur des Inbound-Kurses; Zeit ab querab Fix.';
+
+  @override
+  String get clearanceTitle => 'Freigabe (CRAFT)';
+
+  @override
+  String get clearanceLimit => 'Freigabegrenze';
+
+  @override
+  String get clearanceRoute => 'Route / SID';
+
+  @override
+  String get clearanceRouteHint =>
+      'z. B. eine SID, „as filed“ oder Radarvektoren';
+
+  @override
+  String get clearanceAltitude => 'Anfangsflughöhe';
+
+  @override
+  String clearanceCruise(String altitude) {
+    return 'Geplant: $altitude';
+  }
+
+  @override
+  String get clearanceFrequency => 'Abflugfrequenz';
+
+  @override
+  String get clearanceFrequencyInvalid =>
+      'COM-Frequenz zwischen 118,000 und 136,990';
+
+  @override
+  String get clearanceSquawk => 'Transpondercode';
+
+  @override
+  String get clearanceReadback => 'Readback';
+
+  @override
+  String clearanceSetSquawk(String code) {
+    return '$code setzen';
+  }
+
+  @override
+  String clearanceSquawkSet(String code) {
+    return 'Transponder $code';
+  }
 }
