@@ -1,0 +1,19 @@
+name: fsc_xplane
+description: X-Plane 12 web API client (REST + WebSocket) producing fsc_protocol snapshots.
+publish_to: 'none'
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  fsc_protocol: any
+  http: ^1.6.0
+
+dev_dependencies:
+  # flutter_test instead of test: the workspace shares one resolution and
+  # Flutter pins test_api. The library itself stays pure Dart.
+  flutter_test:
+    sdk: flutter
+  lints: ^6.1.0

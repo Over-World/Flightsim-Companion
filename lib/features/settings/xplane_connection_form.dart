@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:fsc_xplane/fsc_xplane.dart';
 
 import '../../core/settings.dart';
-import '../../data/sim/xplane_client.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Host/port of the X-Plane PC with a connection test. Saves on test and

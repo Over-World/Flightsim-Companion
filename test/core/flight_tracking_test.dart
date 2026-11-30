@@ -1,6 +1,6 @@
 import 'package:flightsim_companion/core/flight_tracking.dart';
-import 'package:flightsim_companion/data/sim/sim_snapshot.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fsc_protocol/fsc_protocol.dart';
 
 void main() {
   group('waypoint passage', () {

@@ -50,3 +50,7 @@ app.*.map.json
 # App-owned API keys (copy dart_defines.example.json)
 dart_defines.json
 .env
+
+# Workspace packages and the bridge
+**/build/
+**/.dart_tool/

@@ -7,9 +7,16 @@ version: 0.1.0+1
 environment:
   sdk: ^3.13.7
 
+# Shared Dart packages (also used by the desktop bridge).
+workspace:
+  - packages/fsc_protocol
+  - packages/fsc_xplane
+
 dependencies:
   flutter:
     sdk: flutter
+  fsc_protocol: any
+  fsc_xplane: any
   flutter_localizations:
     sdk: flutter
 

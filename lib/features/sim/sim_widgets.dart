@@ -2,13 +2,13 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:fsc_protocol/fsc_protocol.dart';
 
 import '../../core/descent.dart';
 import '../../core/flight_tracking.dart';
 import '../../core/settings.dart';
 import '../../core/theme.dart';
 import '../../data/db/database.dart';
-import '../../data/sim/sim_snapshot.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/ticking.dart';
 import 'sim_controller.dart';

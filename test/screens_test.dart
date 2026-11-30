@@ -10,7 +10,6 @@ import 'package:flightsim_companion/data/db/database.dart';
 import 'package:flightsim_companion/data/repositories/aircraft_repository.dart';
 import 'package:flightsim_companion/data/repositories/charts_repository.dart';
 import 'package:flightsim_companion/data/repositories/flight_repository.dart';
-import 'package:flightsim_companion/data/sim/sim_snapshot.dart';
 import 'package:flightsim_companion/features/charts/chart_ink_layer.dart';
 import 'package:flightsim_companion/features/charts/charts_list.dart';
 import 'package:flightsim_companion/features/notes/stroke.dart';
@@ -23,6 +22,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:fsc_protocol/fsc_protocol.dart';
 
 import 'fixtures.dart';
 

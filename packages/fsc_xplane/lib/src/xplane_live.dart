@@ -4,7 +4,8 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
-import 'sim_snapshot.dart';
+import 'package:fsc_protocol/fsc_protocol.dart';
+
 import 'xplane_client.dart';
 import 'xplane_datarefs.dart';
 

@@ -3,9 +3,10 @@ import 'dart:convert';
 
 import '../../core/flight_tracking.dart';
 import '../../core/settings.dart';
-import '../../data/sim/sim_snapshot.dart';
 import '../kneeboard/kneeboard_controller.dart';
 import 'sim_controller.dart';
+
+import 'package:fsc_protocol/fsc_protocol.dart';
 
 /// Lets the simulator fly the kneeboard: records block and flight times,
 /// passes waypoints, measures the touchdown and records the track. Runs

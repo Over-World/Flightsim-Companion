@@ -25,12 +25,14 @@ The full roadmap (milestones M1–M7) lives in OpenChamber's project knowledge (
 
 ## Layout
 
+- Pub workspace: the app is the root package; `packages/fsc_protocol` (sim data model `SimSnapshot`/`SimRadio`, bridge WebSocket protocol `BridgeMessage`, `PairingInfo` for the QR code) and `packages/fsc_xplane` (X-Plane web API client; `package:fsc_xplane/testing.dart` has `FakeXPlane`) are pure Dart libraries shared with the desktop bridge. Their tests use `flutter_test` (one resolution for the whole workspace, Flutter pins `test_api`)
+
 - `lib/core/` – nav math (great circle, wind triangle), units, morse, theme, settings, router
 - `lib/data/db/` – drift tables and database (`database.g.dart` is generated)
 - `lib/data/navdata/` – OurAirports CSV parser and importer
 - `lib/core/navlog.dart` – navlog computation; `core/e6b.dart` – flight computer formulas; `core/runways.dart` – runway ends, wind components, suggestion; `core/quantities.dart` – unit conversions; `core/fuel_plan.dart` – fuel plan (VFR/IFR reserves); `core/weight_balance.dart` – loading, CG and envelope check; `core/clearance.dart` – CRAFT clearance and English readback; `core/descent.dart` – live TOD and required vertical speed (VFR/IFR targets); `core/holding.dart` – holding entry sector, wind-corrected headings and outbound time; `core/flight_tracking.dart` – flight events from sim snapshots, waypoint passage, leg progress; `core/wmm/` – magnetic variation (all pure and tested)
 - `lib/data/repositories/` – queries used by the UI
-- `lib/data/sim/` – X-Plane web API: `XPlaneClient` (REST: capabilities, dataref ids by name), `XPlaneLiveSession` (WebSocket subscribe at 10 Hz, radio writes), `XPlaneDatarefs` (names, units, decoding into `SimSnapshot`). Dataref ids change per X-Plane session; resolve by name on every connect
+- `packages/fsc_xplane/` – X-Plane web API: `XPlaneClient` (REST: capabilities, dataref ids by name), `XPlaneLiveSession` (WebSocket subscribe at 10 Hz, radio writes), `XPlaneDatarefs` (names, units, decoding into `SimSnapshot`). Dataref ids change per X-Plane session; resolve by name on every connect
 - `lib/data/charts/` – `ChartFileAccess` (file picker + PDF/image rendering via pdfrx), category/name guessing from file names; files live in `<app support>/charts`, rows in `Charts`, ink in `ChartAnnotations` (per page, per flight or general)
 - `lib/data/simbrief/` – `SimbriefClient` (latest OFP by username/pilot ID, no key) and `SimbriefOfp` parser (JSON from XML: strings, `{}` for empty, single object instead of list; fuel converted to kg). `FlightRepository.importOfp` builds an IFR flight: waypoints with `via`, own `tasKt`/`fuelFlowLph` per leg (navlog uses them over the aircraft's cruise values), `Flights.ofp` = `OfpSummary` JSON; matches or creates the aircraft profile
 - `lib/data/procedures/` – `ProcedureRepository`: an airport's CIFP procedures plus fix positions from `tool/procedure_server.py` on the X-Plane PC (`simHost`, `procedurePort` 8088; Custom Data before default data), cached in `ProcedureCache` for offline use; `procedureWaypoints` turns legs into route waypoints (`via` = procedure ident, constraints in `notes`), `FlightRepository.applyProcedures` replaces them in the route. Parser in `core/cifp.dart` (X-Plane 1101 format; selection in `Flights.procedures`)
@@ -46,7 +48,7 @@ The full roadmap (milestones M1–M7) lives in OpenChamber's project knowledge (
 - Navigation destinations: Plan, Fly, E6B, Logbook, Settings (max. 5 for the phone NavigationBar). Aircraft profiles live under Plan (`/plan/aircraft`).
 - Layout breakpoint: `width >= 600` → NavigationRail, else NavigationBar. Every screen must work at 360 px wide and in both tablet orientations.
 - Stylus input: a stylus always draws (inverted end / button erases); a finger draws only with the "draw with finger" setting, otherwise it scrolls/zooms. Only one pointer is tracked so a palm can't scribble. On charts a finger always pans/zooms; the stylus claims its pointer via an `EagerGestureRecognizer`. Notepad pages and chart ink use 1000-unit-wide page coordinates and palette indices (not ARGB) so ink adapts to dark mode.
-- Widget tests never hit the network: pass `httpClient: fakeWeatherClient()` (test/fixtures.dart) to `AppScope`; it also serves a SimBrief OFP for user `pilot` (`test/simbrief/ofp_fixture.dart`) and made-up procedures for EDFE/EDFZ (`test/procedures/cifp_fixture.dart`; never commit real CIFP data, it is licensed). Charts: pass `chartFiles: FakeChartFiles()` (no platform picker, no PDFium) and a temp `chartsDirectory`. Simulator: pass `simConnector` returning a `FakeSimSession`; protocol tests use `FakeXPlane` (test/sim/), a real HTTP+WebSocket server on localhost.
+- Widget tests never hit the network: pass `httpClient: fakeWeatherClient()` (test/fixtures.dart) to `AppScope`; it also serves a SimBrief OFP for user `pilot` (`test/simbrief/ofp_fixture.dart`) and made-up procedures for EDFE/EDFZ (`test/procedures/cifp_fixture.dart`; never commit real CIFP data, it is licensed). Charts: pass `chartFiles: FakeChartFiles()` (no platform picker, no PDFium) and a temp `chartsDirectory`. Simulator: pass `simConnector` returning a `FakeSimSession`; protocol tests use `FakeXPlane` (`package:fsc_xplane/testing.dart`), a real HTTP+WebSocket server on localhost.
 - Widget tests with drift: call `unmount` (pump an empty widget + short pumps) at the end, and run DB work inside `tester.runAsync`; see `test/screens_test.dart`.
 
 ## Commands
@@ -56,6 +58,7 @@ dart run build_runner build   # after changing drift tables
 python3 tool/arb_add.py x.json # add strings to both .arb files (see script header)
 flutter gen-l10n              # after changing .arb files
 flutter analyze && flutter test
+for p in packages/*/; do (cd $p && flutter test); done   # package tests
 ```
 
 ## Pitfalls

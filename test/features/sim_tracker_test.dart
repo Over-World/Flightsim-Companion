@@ -5,15 +5,16 @@ import 'package:flightsim_companion/data/repositories/aircraft_repository.dart';
 import 'package:flightsim_companion/data/repositories/flight_repository.dart';
 import 'package:flightsim_companion/data/repositories/logbook_repository.dart';
 import 'package:flightsim_companion/data/repositories/navdata_repository.dart';
-import 'package:flightsim_companion/data/sim/sim_snapshot.dart';
 import 'package:flightsim_companion/features/kneeboard/kneeboard_controller.dart';
 import 'package:flightsim_companion/features/sim/sim_controller.dart';
 import 'package:flightsim_companion/features/sim/sim_flight_tracker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:fsc_protocol/fsc_protocol.dart';
 
 import '../fixtures.dart';
-import '../sim/fake_xplane.dart';
+
+import 'package:fsc_xplane/testing.dart';
 
 void main() {
   late AppDatabase db;

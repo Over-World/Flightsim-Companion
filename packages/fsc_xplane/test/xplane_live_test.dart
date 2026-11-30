@@ -1,9 +1,8 @@
-import 'package:flightsim_companion/data/sim/sim_snapshot.dart';
-import 'package:flightsim_companion/data/sim/xplane_client.dart';
-import 'package:flightsim_companion/data/sim/xplane_live.dart';
+import 'package:fsc_protocol/fsc_protocol.dart';
+import 'package:fsc_xplane/fsc_xplane.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'fake_xplane.dart';
+import 'package:fsc_xplane/testing.dart';
 
 void main() {
   late FakeXPlane xp;

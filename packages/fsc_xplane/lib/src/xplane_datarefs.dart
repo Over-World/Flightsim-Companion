@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'sim_snapshot.dart';
+import 'package:fsc_protocol/fsc_protocol.dart';
 
 const _ftPerM = 3.28084;
 const _ktPerMs = 1.943844;

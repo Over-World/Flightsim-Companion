@@ -2,12 +2,12 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:fsc_protocol/fsc_protocol.dart';
 
 import '../../core/clearance.dart';
 import '../../core/theme.dart';
 import '../../data/db/database.dart';
 import '../../data/repositories/flight_repository.dart';
-import '../../data/sim/sim_snapshot.dart';
 import '../../l10n/app_localizations.dart';
 import '../sim/sim_controller.dart';
 import '../sim/sim_widgets.dart';

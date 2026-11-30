@@ -19,6 +19,18 @@ class SimRadio {
 
   String get label => '${kind.name.toUpperCase()}$number';
 
+  /// `com1`, `nav2`, `adf1`; `null` for an unknown name.
+  static SimRadio? parse(String name) {
+    final m = RegExp(r'^(com|nav|adf)(\d)$').firstMatch(name.toLowerCase());
+    if (m == null) return null;
+    return SimRadio(
+      RadioKind.values.byName(m.group(1)!),
+      int.parse(m.group(2)!),
+    );
+  }
+
+  String get id => '${kind.name}$number';
+
   /// Radios that can tune a frequency of [khz]: COM 118–137 MHz, NAV
   /// 108–118 MHz, ADF 190–1750 kHz.
   static List<SimRadio> forFrequency(int khz) => switch (khz) {
@@ -95,4 +107,67 @@ class SimSnapshot {
   final int? transponderCode;
 
   bool get hasPosition => latitude != null && longitude != null;
+
+  /// Wire format of the bridge protocol; `null` values are left out.
+  Map<String, Object?> toJson() => {
+    'lat': ?latitude,
+    'lon': ?longitude,
+    'altFt': ?altitudeFt,
+    'aglFt': ?aglFt,
+    'gsKt': ?groundSpeedKt,
+    'trackTrue': ?trackTrue,
+    'hdgTrue': ?headingTrue,
+    'hdgMag': ?headingMagnetic,
+    'iasKt': ?iasKt,
+    'vsFpm': ?verticalSpeedFpm,
+    'g': ?gLoad,
+    'onGround': onGround,
+    'paused': paused,
+    'fuelKg': ?fuelKg,
+    'engine': engineRunning,
+    'parkingBrake': parkingBrake,
+    'icao': ?aircraftIcao,
+    'squawk': ?transponderCode,
+    'radios': {
+      for (final e in radios.entries)
+        e.key.id: {'active': ?e.value.active, 'standby': ?e.value.standby},
+    },
+  };
+
+  factory SimSnapshot.fromJson(Map<String, Object?> j) {
+    double? d(String k) => (j[k] as num?)?.toDouble();
+    final radios = j['radios'];
+    return SimSnapshot(
+      latitude: d('lat'),
+      longitude: d('lon'),
+      altitudeFt: d('altFt'),
+      aglFt: d('aglFt'),
+      groundSpeedKt: d('gsKt'),
+      trackTrue: d('trackTrue'),
+      headingTrue: d('hdgTrue'),
+      headingMagnetic: d('hdgMag'),
+      iasKt: d('iasKt'),
+      verticalSpeedFpm: d('vsFpm'),
+      gLoad: d('g'),
+      onGround: j['onGround'] != false,
+      paused: j['paused'] == true,
+      fuelKg: d('fuelKg'),
+      engineRunning: j['engine'] == true,
+      parkingBrake: j['parkingBrake'] == true,
+      aircraftIcao: j['icao'] as String?,
+      transponderCode: (j['squawk'] as num?)?.toInt(),
+      radios: {
+        if (radios is Map)
+          for (final e in radios.entries)
+            if ((SimRadio.parse('${e.key}'), e.value) case (
+              final r?,
+              final Map<Object?, Object?> t,
+            ))
+              r: RadioTuning(
+                active: (t['active'] as num?)?.toInt(),
+                standby: (t['standby'] as num?)?.toInt(),
+              ),
+      },
+    );
+  }
 }

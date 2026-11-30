@@ -1,11 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:fsc_protocol/fsc_protocol.dart';
+import 'package:fsc_xplane/fsc_xplane.dart';
 
 import '../../core/settings.dart';
-import '../../data/sim/sim_snapshot.dart';
-import '../../data/sim/xplane_client.dart';
-import '../../data/sim/xplane_live.dart';
 
 /// What the app needs from a live simulator connection.
 abstract interface class SimSession {

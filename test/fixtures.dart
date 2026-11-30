@@ -7,10 +7,10 @@ import 'package:drift/drift.dart';
 import 'package:flightsim_companion/data/charts/chart_document.dart';
 import 'package:flightsim_companion/data/db/database.dart';
 import 'package:flightsim_companion/data/repositories/flight_repository.dart';
-import 'package:flightsim_companion/data/sim/sim_snapshot.dart';
 import 'package:flightsim_companion/features/sim/sim_controller.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:fsc_protocol/fsc_protocol.dart';
 
 import 'procedures/cifp_fixture.dart';
 import 'simbrief/ofp_fixture.dart';

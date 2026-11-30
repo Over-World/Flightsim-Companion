@@ -1,7 +1,8 @@
 import 'dart:math' as math;
 
-import '../data/sim/sim_snapshot.dart';
 import 'nav_math.dart';
+
+import 'package:fsc_protocol/fsc_protocol.dart';
 
 double _angleBetween(double a, double b) {
   final d = (a - b).abs() % 360;
