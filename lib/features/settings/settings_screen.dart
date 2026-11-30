@@ -66,7 +66,7 @@ class SettingsScreen extends StatelessWidget {
               ),
               _Section(
                 title: l10n.settingsAccounts,
-                children: const [SimbriefField()],
+                children: const [SimbriefField(), ChartFoxAccountTile()],
               ),
               _Section(
                 title: l10n.settingsNotes,

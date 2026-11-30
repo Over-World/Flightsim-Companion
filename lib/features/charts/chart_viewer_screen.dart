@@ -14,6 +14,7 @@ import '../notes/ink_toolbar.dart';
 import '../notes/stroke.dart';
 import 'chart_ink_layer.dart';
 import 'chart_labels.dart';
+import 'chartfox_section.dart';
 
 /// Inverts brightness but keeps hues, so red stays red on a night chart:
 /// each channel becomes `c + 255 - 2·luma`.
@@ -149,11 +150,14 @@ class _ChartViewerScreenState extends State<ChartViewerScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(chart.name, overflow: TextOverflow.ellipsis),
-                  Text(
-                    '${chart.airportIdent} · '
-                    '${chartCategoryLabel(l10n, chart.category)}',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
+                  if (chart.source.startsWith('chartfox:'))
+                    const ChartFoxCredit()
+                  else
+                    Text(
+                      '${chart.airportIdent} · '
+                      '${chartCategoryLabel(l10n, chart.category)}',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                 ],
               ),
         actions: [

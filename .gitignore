@@ -47,8 +47,6 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# App-owned API keys (copy dart_defines.example.json)
-dart_defines.json
 .env
 
 # Workspace packages and the bridge

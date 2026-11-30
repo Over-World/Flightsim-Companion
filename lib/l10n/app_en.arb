@@ -1010,5 +1010,42 @@
   },
   "simUnpairedHint": "The bridge no longer knows this tablet (removed there or reinstalled). Pair again.",
   "simNoSimHint": "Start the simulator. For X-Plane 12, switch on its web API (Settings → Network).",
-  "proceduresNoData": "The bridge doesn't know the X-Plane folder. Choose it in the bridge window."
+  "proceduresNoData": "The bridge doesn't know the X-Plane folder. Choose it in the bridge window.",
+  "chartFoxTitle": "ChartFox",
+  "chartFoxLogin": "Sign in",
+  "chartFoxLogout": "Sign out",
+  "chartFoxLoginHint": "Free airport charts from ChartFox. Sign in with your ChartFox account (VATSIM).",
+  "chartFoxLoggedInAs": "Signed in as {name}",
+  "@chartFoxLoggedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chartFoxUnavailable": "Not available right now (no connection to the app's service yet).",
+  "chartFoxLoginFailed": "ChartFox sign-in failed.",
+  "chartFoxLoggedOut": "Sign in to ChartFox again.",
+  "chartFoxOffline": "ChartFox can't be reached. Charts already on this device still open.",
+  "chartFoxFailed": "ChartFox didn't answer as expected.",
+  "chartFoxNoAirport": "ChartFox has no charts for {airport}.",
+  "@chartFoxNoAirport": {
+    "placeholders": {
+      "airport": {
+        "type": "String"
+      }
+    }
+  },
+  "chartFoxNoCharts": "No charts on ChartFox.",
+  "chartFoxNoFile": "This chart is only a link on ChartFox; open it on chartfox.org.",
+  "chartFoxRefresh": "Reload list",
+  "chartFoxAll": "All ChartFox charts ({count})",
+  "@chartFoxAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartFoxCredit": "Chart data powered by ChartFox"
 }

@@ -16,6 +16,8 @@ import 'package:flightsim_companion/features/charts/charts_list.dart';
 import 'package:flightsim_companion/features/notes/stroke.dart';
 import 'package:flightsim_companion/features/sim/sim_widgets.dart';
 import 'package:flightsim_companion/features/kneeboard/kneeboard_controller.dart';
+import 'package:flightsim_companion/core/service_credentials.dart';
+import 'package:flightsim_companion/data/chartfox/chartfox_auth.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,6 +28,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fsc_protocol/fsc_protocol.dart';
 
+import 'chartfox/chartfox_fixture.dart';
 import 'fixtures.dart';
 
 const sizes = {
@@ -57,7 +60,11 @@ void main() {
     chartsDir.deleteSync(recursive: true);
   });
 
-  Future<GoRouter> pumpApp(WidgetTester tester, Size size) async {
+  Future<GoRouter> pumpApp(
+    WidgetTester tester,
+    Size size, {
+    FakeChartFox? chartFox,
+  }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -74,7 +81,12 @@ void main() {
         db: db,
         prefs: prefs,
         settings: settings,
-        httpClient: fakeWeatherClient(),
+        httpClient: fakeWeatherClient(chartFox: chartFox),
+        credentials: chartFox == null
+            ? StaticServiceCredentials()
+            : StaticServiceCredentials(chartFox: chartFoxClient),
+        chartFoxTokens: MemoryChartFoxTokenStore(),
+        chartFoxLogin: chartFox?.login,
         chartsDirectory: () async => chartsDir,
         chartFiles: chartFiles,
         simConnector: (_) async => simSession,
@@ -432,6 +444,65 @@ void main() {
       );
       expect(f!.loadsKg[0], 160);
       expect(f.weightBalance!.ok, isTrue);
+      expect(tester.takeException(), isNull);
+      await unmount(tester);
+    });
+
+    testWidgets('ChartFox charts on $name', (tester) async {
+      final fox = FakeChartFox();
+      final router = await pumpApp(tester, size, chartFox: fox);
+      chartFiles.image = await tester.runAsync(
+        () => createTestImage(width: 60, height: 80),
+      );
+      router.go('/plan/flights/$flightId');
+      await settle(tester);
+      await tester.ensureVisible(find.text('Charts').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Charts').first);
+      await settle(tester);
+
+      // One sign-in button per airport.
+      final signIn = find.widgetWithText(TextButton, 'Sign in');
+      expect(signIn, findsNWidgets(2));
+      await tester.ensureVisible(signIn.first);
+      await tester.pumpAndSettle();
+      await tester.tap(signIn.first);
+      await settle(tester);
+      await settle(tester);
+      expect(find.text('Chart data powered by ChartFox'), findsWidgets);
+      // EDFE: two airport charts and one ground chart; EDFZ unknown.
+      expect(find.textContaining('ChartFox has no charts for EDFZ'), findsOne);
+      final ground = find.textContaining('Ground & parking (1)');
+      await tester.ensureVisible(ground);
+      await tester.pumpAndSettle();
+      await tester.tap(ground);
+      await tester.pumpAndSettle();
+      expect(find.text('AD 2 EDFE 2-1'), findsOneWidget);
+      await tester.tap(find.text('Aerodrome Chart'));
+      for (var i = 0; i < 6; i++) {
+        await settle(tester);
+      }
+      // The viewer, with ChartFox's credit instead of the category.
+      expect(find.textContaining('Page 1 of'), findsOneWidget);
+      expect(find.text('Aerodrome Chart'), findsWidgets);
+      expect(find.text('Chart data powered by ChartFox'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      router.go('/settings');
+      await settle(tester);
+      await tester.pumpAndSettle();
+      final account = find.text('Signed in as Test Pilot');
+      await tester.scrollUntilVisible(
+        account,
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView).last,
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expect(account, findsOneWidget);
       expect(tester.takeException(), isNull);
       await unmount(tester);
     });

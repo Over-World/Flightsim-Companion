@@ -52,6 +52,10 @@ class ChartsRepository {
     required String airportIdent,
     required String name,
     required ChartCategory category,
+
+    /// `local` for imported files, `chartfox:<id>` for cached ChartFox
+    /// charts.
+    String source = 'local',
   }) async {
     final type = chartFileType(fileName);
     if (type == null) throw ArgumentError.value(fileName, 'fileName');
@@ -77,8 +81,46 @@ class ChartsRepository {
             category: category,
             fileType: type,
             fileName: stored,
+            source: Value(source),
           ),
         );
+  }
+
+  /// The chart cached from [source] (`chartfox:<id>`), if any.
+  Future<Chart?> bySource(String source) =>
+      (_db.select(_db.charts)
+            ..where((c) => c.source.equals(source))
+            ..limit(1))
+          .getSingleOrNull();
+
+  /// Swaps the file of [chart] for newer content; ink stays.
+  Future<void> replaceContent(
+    Chart chart,
+    String fileName,
+    Stream<List<int>> content,
+  ) async {
+    final type = chartFileType(fileName);
+    if (type == null) throw ArgumentError.value(fileName, 'fileName');
+    final dir = await _chartsDir();
+    final stored =
+        '${DateTime.now().microsecondsSinceEpoch}_${chart.airportIdent}'
+        '${p.extension(fileName).toLowerCase()}';
+    final target = File(p.join(dir.path, stored));
+    try {
+      await content.pipe(target.openWrite());
+    } catch (_) {
+      if (await target.exists()) await target.delete();
+      rethrow;
+    }
+    final old = await file(chart);
+    await (_db.update(_db.charts)..where((c) => c.id.equals(chart.id))).write(
+      ChartsCompanion(
+        fileName: Value(stored),
+        fileType: Value(type),
+        createdAt: Value(DateTime.now()),
+      ),
+    );
+    if (await old.exists()) await old.delete();
   }
 
   Future<void> update(

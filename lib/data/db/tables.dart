@@ -244,6 +244,17 @@ class ScratchPages extends Table {
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 }
 
+/// ChartFox chart lists per airport (the API's JSON), for offline use and
+/// fewer API calls.
+class ChartFoxIndex extends Table {
+  TextColumn get airportIdent => text()();
+  TextColumn get data => text()();
+  DateTimeColumn get fetchedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {airportIdent};
+}
+
 /// Procedures per airport from the PC's procedure server, for offline use
 /// (`ProcedureData.encode`).
 class ProcedureCache extends Table {

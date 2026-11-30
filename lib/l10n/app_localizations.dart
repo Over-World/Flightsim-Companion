@@ -3498,6 +3498,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The bridge doesn\'t know the X-Plane folder. Choose it in the bridge window.'**
   String get proceduresNoData;
+
+  /// No description provided for @chartFoxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ChartFox'**
+  String get chartFoxTitle;
+
+  /// No description provided for @chartFoxLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get chartFoxLogin;
+
+  /// No description provided for @chartFoxLogout.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get chartFoxLogout;
+
+  /// No description provided for @chartFoxLoginHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Free airport charts from ChartFox. Sign in with your ChartFox account (VATSIM).'**
+  String get chartFoxLoginHint;
+
+  /// No description provided for @chartFoxLoggedInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {name}'**
+  String chartFoxLoggedInAs(String name);
+
+  /// No description provided for @chartFoxUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available right now (no connection to the app\'s service yet).'**
+  String get chartFoxUnavailable;
+
+  /// No description provided for @chartFoxLoginFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'ChartFox sign-in failed.'**
+  String get chartFoxLoginFailed;
+
+  /// No description provided for @chartFoxLoggedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to ChartFox again.'**
+  String get chartFoxLoggedOut;
+
+  /// No description provided for @chartFoxOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'ChartFox can\'t be reached. Charts already on this device still open.'**
+  String get chartFoxOffline;
+
+  /// No description provided for @chartFoxFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'ChartFox didn\'t answer as expected.'**
+  String get chartFoxFailed;
+
+  /// No description provided for @chartFoxNoAirport.
+  ///
+  /// In en, this message translates to:
+  /// **'ChartFox has no charts for {airport}.'**
+  String chartFoxNoAirport(String airport);
+
+  /// No description provided for @chartFoxNoCharts.
+  ///
+  /// In en, this message translates to:
+  /// **'No charts on ChartFox.'**
+  String get chartFoxNoCharts;
+
+  /// No description provided for @chartFoxNoFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This chart is only a link on ChartFox; open it on chartfox.org.'**
+  String get chartFoxNoFile;
+
+  /// No description provided for @chartFoxRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload list'**
+  String get chartFoxRefresh;
+
+  /// No description provided for @chartFoxAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All ChartFox charts ({count})'**
+  String chartFoxAll(int count);
+
+  /// No description provided for @chartFoxCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Chart data powered by ChartFox'**
+  String get chartFoxCredit;
 }
 
 class _AppLocalizationsDelegate

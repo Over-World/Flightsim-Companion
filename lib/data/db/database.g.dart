@@ -9499,6 +9499,279 @@ class ProcedureCacheCompanion extends UpdateCompanion<ProcedureCacheData> {
   }
 }
 
+class $ChartFoxIndexTable extends ChartFoxIndex
+    with TableInfo<$ChartFoxIndexTable, ChartFoxIndexData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ChartFoxIndexTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _airportIdentMeta = const VerificationMeta(
+    'airportIdent',
+  );
+  @override
+  late final GeneratedColumn<String> airportIdent = GeneratedColumn<String>(
+    'airport_ident',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dataMeta = const VerificationMeta('data');
+  @override
+  late final GeneratedColumn<String> data = GeneratedColumn<String>(
+    'data',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fetchedAtMeta = const VerificationMeta(
+    'fetchedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> fetchedAt = GeneratedColumn<DateTime>(
+    'fetched_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [airportIdent, data, fetchedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'chart_fox_index';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ChartFoxIndexData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('airport_ident')) {
+      context.handle(
+        _airportIdentMeta,
+        airportIdent.isAcceptableOrUnknown(
+          data['airport_ident']!,
+          _airportIdentMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_airportIdentMeta);
+    }
+    if (data.containsKey('data')) {
+      context.handle(
+        _dataMeta,
+        this.data.isAcceptableOrUnknown(data['data']!, _dataMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dataMeta);
+    }
+    if (data.containsKey('fetched_at')) {
+      context.handle(
+        _fetchedAtMeta,
+        fetchedAt.isAcceptableOrUnknown(data['fetched_at']!, _fetchedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fetchedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {airportIdent};
+  @override
+  ChartFoxIndexData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ChartFoxIndexData(
+      airportIdent: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}airport_ident'],
+      )!,
+      data: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}data'],
+      )!,
+      fetchedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}fetched_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ChartFoxIndexTable createAlias(String alias) {
+    return $ChartFoxIndexTable(attachedDatabase, alias);
+  }
+}
+
+class ChartFoxIndexData extends DataClass
+    implements Insertable<ChartFoxIndexData> {
+  final String airportIdent;
+  final String data;
+  final DateTime fetchedAt;
+  const ChartFoxIndexData({
+    required this.airportIdent,
+    required this.data,
+    required this.fetchedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['airport_ident'] = Variable<String>(airportIdent);
+    map['data'] = Variable<String>(data);
+    map['fetched_at'] = Variable<DateTime>(fetchedAt);
+    return map;
+  }
+
+  ChartFoxIndexCompanion toCompanion(bool nullToAbsent) {
+    return ChartFoxIndexCompanion(
+      airportIdent: Value(airportIdent),
+      data: Value(data),
+      fetchedAt: Value(fetchedAt),
+    );
+  }
+
+  factory ChartFoxIndexData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ChartFoxIndexData(
+      airportIdent: serializer.fromJson<String>(json['airportIdent']),
+      data: serializer.fromJson<String>(json['data']),
+      fetchedAt: serializer.fromJson<DateTime>(json['fetchedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'airportIdent': serializer.toJson<String>(airportIdent),
+      'data': serializer.toJson<String>(data),
+      'fetchedAt': serializer.toJson<DateTime>(fetchedAt),
+    };
+  }
+
+  ChartFoxIndexData copyWith({
+    String? airportIdent,
+    String? data,
+    DateTime? fetchedAt,
+  }) => ChartFoxIndexData(
+    airportIdent: airportIdent ?? this.airportIdent,
+    data: data ?? this.data,
+    fetchedAt: fetchedAt ?? this.fetchedAt,
+  );
+  ChartFoxIndexData copyWithCompanion(ChartFoxIndexCompanion data) {
+    return ChartFoxIndexData(
+      airportIdent: data.airportIdent.present
+          ? data.airportIdent.value
+          : this.airportIdent,
+      data: data.data.present ? data.data.value : this.data,
+      fetchedAt: data.fetchedAt.present ? data.fetchedAt.value : this.fetchedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChartFoxIndexData(')
+          ..write('airportIdent: $airportIdent, ')
+          ..write('data: $data, ')
+          ..write('fetchedAt: $fetchedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(airportIdent, data, fetchedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ChartFoxIndexData &&
+          other.airportIdent == this.airportIdent &&
+          other.data == this.data &&
+          other.fetchedAt == this.fetchedAt);
+}
+
+class ChartFoxIndexCompanion extends UpdateCompanion<ChartFoxIndexData> {
+  final Value<String> airportIdent;
+  final Value<String> data;
+  final Value<DateTime> fetchedAt;
+  final Value<int> rowid;
+  const ChartFoxIndexCompanion({
+    this.airportIdent = const Value.absent(),
+    this.data = const Value.absent(),
+    this.fetchedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ChartFoxIndexCompanion.insert({
+    required String airportIdent,
+    required String data,
+    required DateTime fetchedAt,
+    this.rowid = const Value.absent(),
+  }) : airportIdent = Value(airportIdent),
+       data = Value(data),
+       fetchedAt = Value(fetchedAt);
+  static Insertable<ChartFoxIndexData> custom({
+    Expression<String>? airportIdent,
+    Expression<String>? data,
+    Expression<DateTime>? fetchedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (airportIdent != null) 'airport_ident': airportIdent,
+      if (data != null) 'data': data,
+      if (fetchedAt != null) 'fetched_at': fetchedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ChartFoxIndexCompanion copyWith({
+    Value<String>? airportIdent,
+    Value<String>? data,
+    Value<DateTime>? fetchedAt,
+    Value<int>? rowid,
+  }) {
+    return ChartFoxIndexCompanion(
+      airportIdent: airportIdent ?? this.airportIdent,
+      data: data ?? this.data,
+      fetchedAt: fetchedAt ?? this.fetchedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (airportIdent.present) {
+      map['airport_ident'] = Variable<String>(airportIdent.value);
+    }
+    if (data.present) {
+      map['data'] = Variable<String>(data.value);
+    }
+    if (fetchedAt.present) {
+      map['fetched_at'] = Variable<DateTime>(fetchedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChartFoxIndexCompanion(')
+          ..write('airportIdent: $airportIdent, ')
+          ..write('data: $data, ')
+          ..write('fetchedAt: $fetchedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -9522,6 +9795,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $LogbookEntriesTable logbookEntries = $LogbookEntriesTable(this);
   late final $ProcedureCacheTable procedureCache = $ProcedureCacheTable(this);
+  late final $ChartFoxIndexTable chartFoxIndex = $ChartFoxIndexTable(this);
   late final Index airportsIdent = Index(
     'airports_ident',
     'CREATE INDEX airports_ident ON airports (ident)',
@@ -9584,6 +9858,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     chartAnnotations,
     logbookEntries,
     procedureCache,
+    chartFoxIndex,
     airportsIdent,
     airportsPosition,
     runwaysAirport,
@@ -15388,6 +15663,183 @@ typedef $$ProcedureCacheTableProcessedTableManager =
       ProcedureCacheData,
       PrefetchHooks Function()
     >;
+typedef $$ChartFoxIndexTableCreateCompanionBuilder =
+    ChartFoxIndexCompanion Function({
+      required String airportIdent,
+      required String data,
+      required DateTime fetchedAt,
+      Value<int> rowid,
+    });
+typedef $$ChartFoxIndexTableUpdateCompanionBuilder =
+    ChartFoxIndexCompanion Function({
+      Value<String> airportIdent,
+      Value<String> data,
+      Value<DateTime> fetchedAt,
+      Value<int> rowid,
+    });
+
+class $$ChartFoxIndexTableFilterComposer
+    extends Composer<_$AppDatabase, $ChartFoxIndexTable> {
+  $$ChartFoxIndexTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get airportIdent => $composableBuilder(
+    column: $table.airportIdent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get data => $composableBuilder(
+    column: $table.data,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get fetchedAt => $composableBuilder(
+    column: $table.fetchedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ChartFoxIndexTableOrderingComposer
+    extends Composer<_$AppDatabase, $ChartFoxIndexTable> {
+  $$ChartFoxIndexTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get airportIdent => $composableBuilder(
+    column: $table.airportIdent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get data => $composableBuilder(
+    column: $table.data,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get fetchedAt => $composableBuilder(
+    column: $table.fetchedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ChartFoxIndexTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ChartFoxIndexTable> {
+  $$ChartFoxIndexTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get airportIdent => $composableBuilder(
+    column: $table.airportIdent,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get data =>
+      $composableBuilder(column: $table.data, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get fetchedAt =>
+      $composableBuilder(column: $table.fetchedAt, builder: (column) => column);
+}
+
+class $$ChartFoxIndexTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ChartFoxIndexTable,
+          ChartFoxIndexData,
+          $$ChartFoxIndexTableFilterComposer,
+          $$ChartFoxIndexTableOrderingComposer,
+          $$ChartFoxIndexTableAnnotationComposer,
+          $$ChartFoxIndexTableCreateCompanionBuilder,
+          $$ChartFoxIndexTableUpdateCompanionBuilder,
+          (
+            ChartFoxIndexData,
+            BaseReferences<
+              _$AppDatabase,
+              $ChartFoxIndexTable,
+              ChartFoxIndexData
+            >,
+          ),
+          ChartFoxIndexData,
+          PrefetchHooks Function()
+        > {
+  $$ChartFoxIndexTableTableManager(_$AppDatabase db, $ChartFoxIndexTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ChartFoxIndexTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ChartFoxIndexTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ChartFoxIndexTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> airportIdent = const Value.absent(),
+                Value<String> data = const Value.absent(),
+                Value<DateTime> fetchedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ChartFoxIndexCompanion(
+                airportIdent: airportIdent,
+                data: data,
+                fetchedAt: fetchedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String airportIdent,
+                required String data,
+                required DateTime fetchedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => ChartFoxIndexCompanion.insert(
+                airportIdent: airportIdent,
+                data: data,
+                fetchedAt: fetchedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ChartFoxIndexTable, ChartFoxIndexData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ChartFoxIndexTable,
+                    ChartFoxIndexData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ChartFoxIndexTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ChartFoxIndexTable,
+      ChartFoxIndexData,
+      $$ChartFoxIndexTableFilterComposer,
+      $$ChartFoxIndexTableOrderingComposer,
+      $$ChartFoxIndexTableAnnotationComposer,
+      $$ChartFoxIndexTableCreateCompanionBuilder,
+      $$ChartFoxIndexTableUpdateCompanionBuilder,
+      (
+        ChartFoxIndexData,
+        BaseReferences<_$AppDatabase, $ChartFoxIndexTable, ChartFoxIndexData>,
+      ),
+      ChartFoxIndexData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -15418,4 +15870,6 @@ class $AppDatabaseManager {
       $$LogbookEntriesTableTableManager(_db, _db.logbookEntries);
   $$ProcedureCacheTableTableManager get procedureCache =>
       $$ProcedureCacheTableTableManager(_db, _db.procedureCache);
+  $$ChartFoxIndexTableTableManager get chartFoxIndex =>
+      $$ChartFoxIndexTableTableManager(_db, _db.chartFoxIndex);
 }

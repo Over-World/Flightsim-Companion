@@ -10,10 +10,11 @@ The full roadmap (milestones M1–M7) lives in OpenChamber's project knowledge (
 
 ## API keys
 
-- Users never enter API keys. App-owned keys (OpenAIP, ChartFox client) are read only through `ServiceCredentials`.
-- Phase 1 (private builds): keys come from `--dart-define` at build time and are never committed. Phase 2 (public release): a proxy holds the keys; only the `ServiceCredentials` implementation changes.
-- Per-user tokens (ChartFox OAuth + PKCE login) live in `flutter_secure_storage`.
-- A feature whose key is missing in the build is disabled with a hint, never crashes.
+- The app contains no keys and users never enter any. `ServiceCredentials` (`core/service_credentials.dart`) is the only access point: `RemoteServiceConfig` loads public values from the key service (`server/keys`, Hono/TypeScript, Docker on `fsc-api.over-world.org` or Cloudflare Workers) at `GET /v1/config` and caches them; app-owned secrets (OpenAIP from M6) stay on that service, which proxies the calls. Dev override: `--dart-define=FSC_API_URL=...`. Tests pass `StaticServiceCredentials`.
+- ChartFox is a public OAuth client (authorization code + PKCE, no secret), redirect `dev.flightsimcompanion:/oauth/chartfox` (caught by flutter_web_auth_2's `CallbackActivity`). Endpoints `https://api.chartfox.org/oauth/{authorize,token}`, API `/v2/airports/{icao}/charts`, `/v2/charts/{id}` (files: type 0 PDF, 1 image).
+- Per-user tokens (ChartFox, bridge pairing) live in `flutter_secure_storage`.
+- ChartFox terms: cache to save API calls (we do: index 7 days, files one AIRAC cycle), never pass charts on (no edit/export of `chartfox:` charts), always show "Chart data powered by ChartFox" linked to chartfox.org, nothing for real-world navigation.
+- A feature whose service is unavailable is disabled with a hint, never crashes.
 
 ## Stack
 
@@ -38,6 +39,7 @@ The full roadmap (milestones M1–M7) lives in OpenChamber's project knowledge (
 - `lib/data/charts/` – `ChartFileAccess` (file picker + PDF/image rendering via pdfrx), category/name guessing from file names; files live in `<app support>/charts`, rows in `Charts`, ink in `ChartAnnotations` (per page, per flight or general)
 - `lib/data/simbrief/` – `SimbriefClient` (latest OFP by username/pilot ID, no key) and `SimbriefOfp` parser (JSON from XML: strings, `{}` for empty, single object instead of list; fuel converted to kg). `FlightRepository.importOfp` builds an IFR flight: waypoints with `via`, own `tasKt`/`fuelFlowLph` per leg (navlog uses them over the aircraft's cruise values), `Flights.ofp` = `OfpSummary` JSON; matches or creates the aircraft profile
 - `lib/data/procedures/` – `ProcedureRepository`: an airport's CIFP procedures plus fix positions from the bridge (`GET /v1/procedures/{ICAO}` with the bridge token), cached in `ProcedureCache` for offline use; `procedureWaypoints` turns legs into route waypoints (`via` = procedure ident, constraints in `notes`), `FlightRepository.applyProcedures` replaces them in the route. Parser in `core/cifp.dart` (X-Plane 1101 format; selection in `Flights.procedures`)
+- `lib/data/chartfox/` – `ChartFoxAuth` (PKCE login, token refresh, `MemoryChartFoxTokenStore` for tests) and `ChartFoxRepository` (chart index per airport cached in `ChartFoxIndex`; `open` downloads into the normal `Charts` table with `source = chartfox:<id>` and swaps the file after 28 days, keeping ink). UI: `features/charts/chartfox_section.dart`, account in settings
 - `lib/data/weather/` – METAR/TAF models and `WeatherRepository` (aviationweather.gov, offline cache table)
 - `lib/features/<feature>/` – screens and controllers: `plan` (flights, route editor, navlog table, runway selector, fuel and W&B panels), `e6b` (calculators), `kneeboard` (`KneeboardController`: active flight, times, stopwatch), `fly` (kneeboard UI; `ClearanceCard` for IFR, stored in `Flights.clearance`), `notes` (stylus notepad), `weather` (`WeatherController` shares reports app-wide, `WeatherCard`), `charts` (`ChartsList`, import dialog, `ChartViewerScreen` at `/charts/:id?flight=`), `sim` (`SimController`: connection to the paired bridge with auto-reconnect, states off/connecting/unreachable/unpaired/noSim/waitingForFlight/connected; `SimFlightTracker`: drives the kneeboard from `core/flight_tracking.dart` events, records touchdown and track), `logbook` (entries written on block on by `KneeboardController`), `onboarding`, `settings`, `airports`, `aircraft`, `navdata`
 - `lib/widgets/` – shared widgets
@@ -50,7 +52,7 @@ The full roadmap (milestones M1–M7) lives in OpenChamber's project knowledge (
 - Navigation destinations: Plan, Fly, E6B, Logbook, Settings (max. 5 for the phone NavigationBar). Aircraft profiles live under Plan (`/plan/aircraft`).
 - Layout breakpoint: `width >= 600` → NavigationRail, else NavigationBar. Every screen must work at 360 px wide and in both tablet orientations.
 - Stylus input: a stylus always draws (inverted end / button erases); a finger draws only with the "draw with finger" setting, otherwise it scrolls/zooms. Only one pointer is tracked so a palm can't scribble. On charts a finger always pans/zooms; the stylus claims its pointer via an `EagerGestureRecognizer`. Notepad pages and chart ink use 1000-unit-wide page coordinates and palette indices (not ARGB) so ink adapts to dark mode.
-- Widget tests never hit the network: pass `httpClient: fakeWeatherClient()` (test/fixtures.dart) to `AppScope`; it also serves a SimBrief OFP for user `pilot` (`test/simbrief/ofp_fixture.dart`) and made-up procedures for EDFE/EDFZ (`test/procedures/cifp_fixture.dart`; never commit real CIFP data, it is licensed). Charts: pass `chartFiles: FakeChartFiles()` (no platform picker, no PDFium) and a temp `chartsDirectory`. Simulator: pass `simConnector` returning a `FakeSimSession` and `bridgeTokens: MemoryBridgeTokenStore(...)`; protocol tests use `FakeBridge` (`package:fsc_protocol/testing.dart`) and `FakeXPlane` (`package:fsc_xplane/testing.dart`, bridge side), real HTTP+WebSocket servers on localhost. Spinners that never stop (e.g. bridge search) break `pumpAndSettle`; use fixed pumps there.
+- Widget tests never hit the network: pass `httpClient: fakeWeatherClient()` (test/fixtures.dart) to `AppScope`; it also serves a SimBrief OFP for user `pilot` (`test/simbrief/ofp_fixture.dart`) and made-up procedures for EDFE/EDFZ (`test/procedures/cifp_fixture.dart`; never commit real CIFP data, it is licensed); `pumpApp(..., chartFox: FakeChartFox())` adds a made-up ChartFox (`test/chartfox/chartfox_fixture.dart`). Charts: pass `chartFiles: FakeChartFiles()` (no platform picker, no PDFium) and a temp `chartsDirectory`. Simulator: pass `simConnector` returning a `FakeSimSession` and `bridgeTokens: MemoryBridgeTokenStore(...)`; protocol tests use `FakeBridge` (`package:fsc_protocol/testing.dart`) and `FakeXPlane` (`package:fsc_xplane/testing.dart`, bridge side), real HTTP+WebSocket servers on localhost. Spinners that never stop (e.g. bridge search) break `pumpAndSettle`; use fixed pumps there.
 - Widget tests with drift: call `unmount` (pump an empty widget + short pumps) at the end, and run DB work inside `tester.runAsync`; see `test/screens_test.dart`.
 
 ## Commands
@@ -61,6 +63,8 @@ python3 tool/arb_add.py x.json # add strings to both .arb files (see script head
 flutter gen-l10n              # after changing .arb files
 flutter analyze && flutter test
 for p in packages/*/; do (cd $p && flutter test); done   # package tests
+(cd bridge && flutter test)                               # bridge core
+(cd server/keys && npm test)                             # key service
 ```
 
 ## Pitfalls

@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/service_credentials.dart';
+import 'data/chartfox/chartfox_auth.dart';
+import 'data/chartfox/chartfox_repository.dart';
 import 'core/settings.dart';
 import 'data/charts/chart_document.dart';
 import 'data/db/database.dart';
@@ -35,7 +37,15 @@ class AppScope extends StatelessWidget {
     required this.prefs,
     required this.settings,
     required this.child,
-    this.credentials = const BuildTimeCredentials(),
+
+    /// Service configuration; by default from the key service.
+    ServiceCredentials? credentials,
+
+    /// Where the ChartFox login lives; tests pass a memory store.
+    ChartFoxTokenStore chartFoxTokens = const SecureChartFoxTokenStore(),
+
+    /// Opens the ChartFox login; tests pass a fake.
+    WebAuthenticate? chartFoxLogin,
 
     /// Shared HTTP client for online services; tests pass a fake.
     http.Client? httpClient,
@@ -60,12 +70,24 @@ class AppScope extends StatelessWidget {
        charts = ChartsRepository(db, directory: chartsDirectory),
        weather = WeatherRepository(db, client: httpClient),
        simbrief = SimbriefClient(client: httpClient),
-       procedures = ProcedureRepository(db, client: httpClient);
+       procedures = ProcedureRepository(db, client: httpClient),
+       credentials =
+           credentials ?? RemoteServiceConfig(prefs, client: httpClient) {
+    chartFoxAuth = ChartFoxAuth(
+      config: this.credentials,
+      store: chartFoxTokens,
+      client: httpClient,
+      authenticate: chartFoxLogin,
+    );
+    chartFox = ChartFoxRepository(db, chartFoxAuth, charts, client: httpClient);
+  }
 
   final AppDatabase db;
   final SharedPreferences prefs;
   final SettingsController settings;
   final ServiceCredentials credentials;
+  late final ChartFoxAuth chartFoxAuth;
+  late final ChartFoxRepository chartFox;
   final AircraftRepository aircraft;
   final NavdataRepository navdata;
   final FlightRepository flights;
@@ -86,7 +108,9 @@ class AppScope extends StatelessWidget {
     return MultiProvider(
       providers: [
         Provider.value(value: db),
-        Provider<ServiceCredentials>.value(value: credentials),
+        ListenableProvider<ServiceCredentials>.value(value: credentials),
+        ChangeNotifierProvider.value(value: chartFoxAuth),
+        Provider.value(value: chartFox),
         Provider.value(value: aircraft),
         Provider.value(value: navdata),
         Provider.value(value: flights),

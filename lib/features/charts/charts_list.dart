@@ -6,6 +6,7 @@ import '../../data/db/database.dart';
 import '../../data/repositories/charts_repository.dart';
 import '../../l10n/app_localizations.dart';
 import 'chart_labels.dart';
+import 'chartfox_section.dart';
 import 'import_charts_dialog.dart';
 
 /// An airport whose charts are listed, e.g. "Departure" · EDDF.
@@ -52,12 +53,16 @@ class ChartsList extends StatelessWidget {
     return StreamBuilder(
       stream: context.read<ChartsRepository>().watchForAirports(idents),
       builder: (context, snapshot) {
-        final charts = [...?snapshot.data]
-          ..sort(
-            (a, b) => a.category != b.category
-                ? a.category.index.compareTo(b.category.index)
-                : a.name.compareTo(b.name),
-          );
+        // ChartFox's cached charts show in their own section.
+        final charts =
+            [
+              for (final c in snapshot.data ?? const <Chart>[])
+                if (c.source == 'local') c,
+            ]..sort(
+              (a, b) => a.category != b.category
+                  ? a.category.index.compareTo(b.category.index)
+                  : a.name.compareTo(b.name),
+            );
         final seen = <String>{};
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -106,6 +111,11 @@ class ChartsList extends StatelessWidget {
                     ),
                 ],
               ),
+            ChartFoxSection(
+              airport: airport.ident.toUpperCase(),
+              flightId: flightId,
+              compact: true,
+            ),
           ],
         ),
       );
@@ -164,6 +174,11 @@ class ChartsList extends StatelessWidget {
                 ],
               ),
             ),
+          const SizedBox(height: 8),
+          ChartFoxSection(
+            airport: airport.ident.toUpperCase(),
+            flightId: flightId,
+          ),
         ],
       ),
     );

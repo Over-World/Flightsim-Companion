@@ -22,11 +22,16 @@ Work in progress. Implemented so far:
 
 ```sh
 flutter pub get
-cp dart_defines.example.json dart_defines.json   # fill in app keys, optional
-flutter run --dart-define-from-file=dart_defines.json
+flutter run
 ```
 
-Without keys the app runs; features that need them are disabled with a hint.
+The app contains no API keys. Public configuration (e.g. the ChartFox OAuth
+client) comes from the key service in `server/keys` at
+`https://fsc-api.over-world.org`; for development point it elsewhere with
+`--dart-define=FSC_API_URL=http://<host>:8080`. Without it, ChartFox is
+disabled with a hint.
+
+The simulator connection runs through the desktop bridge in `bridge/`.
 
 ## Data
 

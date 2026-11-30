@@ -8,6 +8,8 @@ import '../../data/repositories/aircraft_repository.dart';
 import '../../data/repositories/navdata_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/airport_picker.dart';
+import '../../data/chartfox/chartfox_auth.dart';
+import '../charts/chartfox_section.dart';
 
 /// Controls shared by the settings screen and the onboarding.
 
@@ -193,6 +195,37 @@ class DefaultAircraftField extends StatelessWidget {
       label: AppLocalizations.of(context).settingsDefaultAircraft,
       value: settings.defaultAircraftId,
       onChanged: settings.setDefaultAircraftId,
+    );
+  }
+}
+
+/// ChartFox login: who is logged in, log in or out.
+class ChartFoxAccountTile extends StatelessWidget {
+  const ChartFoxAccountTile({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final auth = context.watch<ChartFoxAuth>();
+    return ListTile(
+      contentPadding: const EdgeInsets.only(top: 8),
+      leading: const Icon(Icons.map_outlined),
+      title: Text(l10n.chartFoxTitle),
+      subtitle: Text(
+        !auth.isAvailable
+            ? l10n.chartFoxUnavailable
+            : auth.isLoggedIn
+            ? l10n.chartFoxLoggedInAs(auth.userName ?? 'ChartFox')
+            : l10n.chartFoxLoginHint,
+      ),
+      trailing: !auth.isAvailable
+          ? null
+          : auth.isLoggedIn
+          ? TextButton(onPressed: auth.logout, child: Text(l10n.chartFoxLogout))
+          : FilledButton.tonal(
+              onPressed: () => chartFoxLogin(context),
+              child: Text(l10n.chartFoxLogin),
+            ),
     );
   }
 }

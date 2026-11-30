@@ -1890,4 +1890,62 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get proceduresNoData =>
       'Die Bridge kennt den X-Plane-Ordner nicht. Wähle ihn im Bridge-Fenster.';
+
+  @override
+  String get chartFoxTitle => 'ChartFox';
+
+  @override
+  String get chartFoxLogin => 'Anmelden';
+
+  @override
+  String get chartFoxLogout => 'Abmelden';
+
+  @override
+  String get chartFoxLoginHint =>
+      'Kostenlose Flugplatzkarten von ChartFox. Melde dich mit deinem ChartFox-Konto (VATSIM) an.';
+
+  @override
+  String chartFoxLoggedInAs(String name) {
+    return 'Angemeldet als $name';
+  }
+
+  @override
+  String get chartFoxUnavailable =>
+      'Gerade nicht verfügbar (noch keine Verbindung zum Dienst der App).';
+
+  @override
+  String get chartFoxLoginFailed => 'Anmeldung bei ChartFox fehlgeschlagen.';
+
+  @override
+  String get chartFoxLoggedOut => 'Melde dich erneut bei ChartFox an.';
+
+  @override
+  String get chartFoxOffline =>
+      'ChartFox ist nicht erreichbar. Karten auf diesem Gerät öffnen weiterhin.';
+
+  @override
+  String get chartFoxFailed => 'ChartFox hat unerwartet geantwortet.';
+
+  @override
+  String chartFoxNoAirport(String airport) {
+    return 'ChartFox hat keine Karten für $airport.';
+  }
+
+  @override
+  String get chartFoxNoCharts => 'Keine Karten bei ChartFox.';
+
+  @override
+  String get chartFoxNoFile =>
+      'Diese Karte ist bei ChartFox nur ein Link; öffne sie auf chartfox.org.';
+
+  @override
+  String get chartFoxRefresh => 'Liste neu laden';
+
+  @override
+  String chartFoxAll(int count) {
+    return 'Alle ChartFox-Karten ($count)';
+  }
+
+  @override
+  String get chartFoxCredit => 'Chart data powered by ChartFox';
 }

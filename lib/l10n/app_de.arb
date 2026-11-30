@@ -565,5 +565,21 @@
   "simStatusConnectedTo": "Verbunden · {sim}",
   "simUnpairedHint": "Die Bridge kennt dieses Tablet nicht mehr (dort entfernt oder neu installiert). Kopple neu.",
   "simNoSimHint": "Starte den Simulator. Bei X-Plane 12 die Web-API einschalten (Einstellungen → Netzwerk).",
-  "proceduresNoData": "Die Bridge kennt den X-Plane-Ordner nicht. Wähle ihn im Bridge-Fenster."
+  "proceduresNoData": "Die Bridge kennt den X-Plane-Ordner nicht. Wähle ihn im Bridge-Fenster.",
+  "chartFoxTitle": "ChartFox",
+  "chartFoxLogin": "Anmelden",
+  "chartFoxLogout": "Abmelden",
+  "chartFoxLoginHint": "Kostenlose Flugplatzkarten von ChartFox. Melde dich mit deinem ChartFox-Konto (VATSIM) an.",
+  "chartFoxLoggedInAs": "Angemeldet als {name}",
+  "chartFoxUnavailable": "Gerade nicht verfügbar (noch keine Verbindung zum Dienst der App).",
+  "chartFoxLoginFailed": "Anmeldung bei ChartFox fehlgeschlagen.",
+  "chartFoxLoggedOut": "Melde dich erneut bei ChartFox an.",
+  "chartFoxOffline": "ChartFox ist nicht erreichbar. Karten auf diesem Gerät öffnen weiterhin.",
+  "chartFoxFailed": "ChartFox hat unerwartet geantwortet.",
+  "chartFoxNoAirport": "ChartFox hat keine Karten für {airport}.",
+  "chartFoxNoCharts": "Keine Karten bei ChartFox.",
+  "chartFoxNoFile": "Diese Karte ist bei ChartFox nur ein Link; öffne sie auf chartfox.org.",
+  "chartFoxRefresh": "Liste neu laden",
+  "chartFoxAll": "Alle ChartFox-Karten ({count})",
+  "chartFoxCredit": "Chart data powered by ChartFox"
 }

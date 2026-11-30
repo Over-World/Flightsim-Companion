@@ -12,6 +12,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:fsc_protocol/fsc_protocol.dart';
 
+import 'chartfox/chartfox_fixture.dart';
 import 'procedures/cifp_fixture.dart';
 import 'simbrief/ofp_fixture.dart';
 
@@ -144,8 +145,12 @@ Future<int> createFixtureFlight(FlightRepository flights) async {
 
 /// Fake aviationweather.gov: a METAR for EDDF (also found by area search,
 /// so EDFE gets it as nearest station), nothing else.
-/// aviationweather.gov and SimBrief (user `pilot`) without the network.
-http.Client fakeWeatherClient() => MockClient((request) async {
+/// aviationweather.gov, SimBrief (user `pilot`), the bridge's procedures
+/// and, with [chartFox], ChartFox without the network.
+http.Client fakeWeatherClient({FakeChartFox? chartFox}) => MockClient((
+  request,
+) async {
+  if (chartFox?.handle(request) case final r?) return r;
   if (request.url.path.startsWith('/v1/procedures/')) {
     final icao = request.url.pathSegments.last;
     return icao == 'EDFE' || icao == 'EDFZ'
