@@ -25,11 +25,11 @@ flutter pub get
 flutter run
 ```
 
-The app contains no API keys. Public configuration (e.g. the ChartFox OAuth
-client) comes from the key service in `server/keys` at
-`https://fsc-api.over-world.org`; for development point it elsewhere with
-`--dart-define=FSC_API_URL=http://<host>:8080`. Without it, ChartFox is
-disabled with a hint.
+The app contains no secret API keys: public values such as the ChartFox
+OAuth client (PKCE) are built in, secret keys stay on the key service in
+`server/keys` (`https://fsc-api.over-world.org`), which can also update the
+public values. For development point it elsewhere with
+`--dart-define=FSC_API_URL=http://<host>:8080`.
 
 The simulator connection runs through the desktop bridge in `bridge/`.
 

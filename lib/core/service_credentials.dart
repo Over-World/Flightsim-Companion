@@ -31,9 +31,10 @@ class OAuthClient {
   final Uri apiUrl;
 }
 
-/// Single access point for service configuration. Users never enter keys,
-/// and the app contains none: app-owned keys stay on the key service
-/// (`server/keys`), the app only learns public values from it.
+/// Single access point for service configuration. Users never enter keys.
+/// Public values (e.g. an OAuth client id for PKCE) are built in; secret
+/// app-owned keys never are: they stay on the key service (`server/keys`),
+/// which proxies those calls.
 abstract interface class ServiceCredentials implements Listenable {
   /// `null` when the service is not available: the feature must then be
   /// disabled with a hint.
@@ -42,8 +43,17 @@ abstract interface class ServiceCredentials implements Listenable {
   bool isAvailable(AppService service);
 }
 
-/// Loads `/v1/config` from the key service and keeps the last answer for
-/// offline starts.
+/// The ChartFox OAuth client: public (PKCE, no secret), so it is built in.
+final builtInChartFoxClient = OAuthClient(
+  clientId: '01a22cad-4adb-73c4-975d-bfcbfa3b29ba',
+  authorizeUrl: Uri.parse('https://api.chartfox.org/oauth/authorize'),
+  tokenUrl: Uri.parse('https://api.chartfox.org/oauth/token'),
+  apiUrl: Uri.parse('https://api.chartfox.org'),
+);
+
+/// Built-in public configuration, updated from the key service's
+/// `/v1/config` when it answers (e.g. a rotated client id); the last
+/// answer is kept for offline starts.
 class RemoteServiceConfig extends ChangeNotifier implements ServiceCredentials {
   RemoteServiceConfig(this._prefs, {http.Client? client, Uri? baseUri})
     : _client = client ?? http.Client(),
@@ -63,7 +73,7 @@ class RemoteServiceConfig extends ChangeNotifier implements ServiceCredentials {
   final SharedPreferences _prefs;
   final http.Client _client;
   final Uri baseUri;
-  OAuthClient? _chartFox;
+  OAuthClient? _chartFox = builtInChartFoxClient;
   bool _openAip = false;
 
   @override
@@ -105,6 +115,7 @@ class RemoteServiceConfig extends ChangeNotifier implements ServiceCredentials {
     }
     if (json is! Map) return false;
     final cf = json['chartfox'];
+    // Without a client from the service the built-in one stays.
     _chartFox = cf is Map && cf['clientId'] is String
         ? OAuthClient(
             clientId: cf['clientId'] as String,
@@ -120,7 +131,7 @@ class RemoteServiceConfig extends ChangeNotifier implements ServiceCredentials {
               cf['apiUrl'] as String? ?? 'https://api.chartfox.org',
             ),
           )
-        : null;
+        : builtInChartFoxClient;
     final oa = json['openaip'];
     _openAip = oa is Map && oa['available'] == true;
     return true;

@@ -55,7 +55,11 @@ void main() {
         client: c,
         baseUri: Uri.parse('https://fsc-api.example'),
       );
-      expect(config.isAvailable(AppService.chartFox), isFalse);
+      // Built in, before the service ever answered.
+      expect(
+        config.oauthClient(AppService.chartFox)!.clientId,
+        builtInChartFoxClient.clientId,
+      );
       var notified = 0;
       config.addListener(() => notified++);
       await config.refresh();
@@ -76,6 +80,20 @@ void main() {
       );
       await again.refresh();
       expect(again.oauthClient(AppService.chartFox)!.clientId, 'abc');
+
+      // A service without a ChartFox client keeps the built-in one.
+      final plain = RemoteServiceConfig(
+        prefs,
+        client: MockClient(
+          (_) async => http.Response('{"version":1,"chartfox":null}', 200),
+        ),
+        baseUri: Uri.parse('https://fsc-api.example'),
+      );
+      await plain.refresh();
+      expect(
+        plain.oauthClient(AppService.chartFox)!.clientId,
+        builtInChartFoxClient.clientId,
+      );
     });
   });
 
