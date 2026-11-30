@@ -5,6 +5,7 @@ import '../../core/settings.dart';
 import '../../l10n/app_localizations.dart';
 import '../kneeboard/kneeboard_controller.dart';
 import 'e6b_cards.dart';
+import 'holding_card.dart';
 import '../notes/notes_button.dart';
 
 enum E6bGroup { navigation, fuel, atmosphere, climbDescent, conversion }
@@ -56,6 +57,14 @@ final e6bEntries = <E6bEntry>[
     icon: Icons.rotate_right,
     keywords: 'rate one standard bank radius 360',
     build: (k, p) => TurnCard(key: k, prefill: p),
+  ),
+  E6bEntry(
+    id: 'holding',
+    group: E6bGroup.navigation,
+    icon: Icons.all_inclusive,
+    keywords:
+        'hold holding entry direct parallel teardrop offset racetrack IFR',
+    build: (k, p) => HoldingCard(key: k, prefill: p),
   ),
   E6bEntry(
     id: 'fuel',
@@ -254,6 +263,7 @@ String e6bTitle(AppLocalizations l10n, String id) => switch (id) {
   'windComponents' => l10n.e6bWindComponents,
   'speedTimeDistance' => l10n.e6bSpeedTimeDistance,
   'turn' => l10n.e6bTurn,
+  'holding' => l10n.e6bHolding,
   'fuel' => l10n.e6bFuel,
   'altitude' => l10n.e6bAltitude,
   'airspeed' => l10n.e6bAirspeed,
@@ -268,6 +278,7 @@ String e6bHint(AppLocalizations l10n, String id) => switch (id) {
   'windComponents' => l10n.e6bWindComponentsHint,
   'speedTimeDistance' => l10n.e6bSpeedTimeDistanceHint,
   'turn' => l10n.e6bTurnHint,
+  'holding' => l10n.e6bHoldingHint,
   'fuel' => l10n.e6bFuelHint,
   'altitude' => l10n.e6bAltitudeHint,
   'airspeed' => l10n.e6bAirspeedHint,

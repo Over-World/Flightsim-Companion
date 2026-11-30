@@ -277,6 +277,38 @@ void main() {
       await unmount(tester);
     });
 
+    testWidgets('E6B holding on $name', (tester) async {
+      final router = await pumpApp(tester, size);
+      router.go('/e6b');
+      await settle(tester);
+      await tester.enterText(find.byType(TextField).first, 'teardrop');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Holding'));
+      await tester.pumpAndSettle();
+      final card = find.ancestor(
+        of: find.text('Inbound course'),
+        matching: find.byType(Card),
+      );
+      final fields = find.descendant(
+        of: card,
+        matching: find.byType(TextField),
+      );
+      // Inbound 360, right turns, arriving on 145 from the north-west.
+      await tester.enterText(fields.at(0), '360');
+      await tester.enterText(fields.at(1), '145');
+      await tester.enterText(fields.at(2), '120');
+      await tester.pump();
+      expect(find.text('Teardrop'), findsOneWidget);
+      expect(find.text('150°'), findsOneWidget);
+      expect(find.text('1:00'), findsNWidgets(2));
+      await tester.tap(find.text('Left turns'));
+      await tester.pump();
+      expect(find.text('Parallel'), findsOneWidget);
+      expect(find.byType(CustomPaint), findsWidgets);
+      expect(tester.takeException(), isNull);
+      await unmount(tester);
+    });
+
     testWidgets('E6B takes values from the active flight on $name', (
       tester,
     ) async {

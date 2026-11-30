@@ -1643,4 +1643,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String simbriefImportHint(int count) {
     return 'Creates an IFR flight with $count waypoints, altitudes, winds and fuel from the OFP. Without an aircraft profile of this type, one is created.';
   }
+
+  @override
+  String get e6bHolding => 'Holding';
+
+  @override
+  String get e6bHoldingHint =>
+      'Entry (direct, parallel, teardrop), wind-corrected headings and outbound time';
+
+  @override
+  String get holdingRight => 'Right turns';
+
+  @override
+  String get holdingLeft => 'Left turns';
+
+  @override
+  String get holdingInboundCourse => 'Inbound course';
+
+  @override
+  String get holdingCourseToFix => 'Course to the fix';
+
+  @override
+  String get holdingAltitude => 'Altitude';
+
+  @override
+  String get holdingEntry => 'Entry';
+
+  @override
+  String get holdingDirect => 'Direct';
+
+  @override
+  String get holdingParallel => 'Parallel';
+
+  @override
+  String get holdingTeardrop => 'Teardrop';
+
+  @override
+  String get holdingEntryHeading => 'After the fix';
+
+  @override
+  String get holdingInboundHeading => 'Inbound heading';
+
+  @override
+  String get holdingOutboundHeading => 'Outbound heading';
+
+  @override
+  String get holdingOutboundTime => 'Outbound time';
+
+  @override
+  String get holdingLegTime => 'Inbound leg';
+
+  @override
+  String get holdingMaxIas => 'Max. IAS (ICAO)';
+
+  @override
+  String get holdingNearBoundary =>
+      'Within 5° of a sector boundary: the neighbouring entry is also acceptable.';
+
+  @override
+  String get holdingDiagramHint =>
+      'North up. Blue: holding pattern; arrow and line: your arrival and entry. Enter courses and wind in the same reference (usually magnetic, as in the ATIS). Outbound: three times the inbound wind correction; time from abeam the fix.';
 }

@@ -1641,4 +1641,64 @@ class AppLocalizationsDe extends AppLocalizations {
   String simbriefImportHint(int count) {
     return 'Legt einen IFR-Flug mit $count Wegpunkten, Höhen, Winden und Kraftstoff aus dem OFP an. Gibt es noch kein Flugzeugprofil dieses Typs, wird eines angelegt.';
   }
+
+  @override
+  String get e6bHolding => 'Warteschleife';
+
+  @override
+  String get e6bHoldingHint =>
+      'Einflugverfahren (direkt, parallel, Tropfen), windkorrigierte Steuerkurse und Outbound-Zeit';
+
+  @override
+  String get holdingRight => 'Rechtskurven';
+
+  @override
+  String get holdingLeft => 'Linkskurven';
+
+  @override
+  String get holdingInboundCourse => 'Inbound-Kurs';
+
+  @override
+  String get holdingCourseToFix => 'Kurs zum Fix';
+
+  @override
+  String get holdingAltitude => 'Höhe';
+
+  @override
+  String get holdingEntry => 'Einflug';
+
+  @override
+  String get holdingDirect => 'Direkt';
+
+  @override
+  String get holdingParallel => 'Parallel';
+
+  @override
+  String get holdingTeardrop => 'Tropfen';
+
+  @override
+  String get holdingEntryHeading => 'Nach dem Fix';
+
+  @override
+  String get holdingInboundHeading => 'Steuerkurs inbound';
+
+  @override
+  String get holdingOutboundHeading => 'Steuerkurs outbound';
+
+  @override
+  String get holdingOutboundTime => 'Zeit outbound';
+
+  @override
+  String get holdingLegTime => 'Inbound-Schenkel';
+
+  @override
+  String get holdingMaxIas => 'Max. IAS (ICAO)';
+
+  @override
+  String get holdingNearBoundary =>
+      'Weniger als 5° von einer Sektorgrenze entfernt: Das benachbarte Verfahren ist ebenso zulässig.';
+
+  @override
+  String get holdingDiagramHint =>
+      'Norden oben. Blau: Warteschleife; Pfeil und Linie: dein Anflug und Einflug. Kurse und Wind in derselben Bezugsrichtung eingeben (meist missweisend, wie im ATIS). Outbound: dreifache Windkorrektur des Inbound-Kurses; Zeit ab querab Fix.';
 }

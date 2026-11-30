@@ -3066,6 +3066,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Creates an IFR flight with {count} waypoints, altitudes, winds and fuel from the OFP. Without an aircraft profile of this type, one is created.'**
   String simbriefImportHint(int count);
+
+  /// No description provided for @e6bHolding.
+  ///
+  /// In en, this message translates to:
+  /// **'Holding'**
+  String get e6bHolding;
+
+  /// No description provided for @e6bHoldingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry (direct, parallel, teardrop), wind-corrected headings and outbound time'**
+  String get e6bHoldingHint;
+
+  /// No description provided for @holdingRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right turns'**
+  String get holdingRight;
+
+  /// No description provided for @holdingLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left turns'**
+  String get holdingLeft;
+
+  /// No description provided for @holdingInboundCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbound course'**
+  String get holdingInboundCourse;
+
+  /// No description provided for @holdingCourseToFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Course to the fix'**
+  String get holdingCourseToFix;
+
+  /// No description provided for @holdingAltitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude'**
+  String get holdingAltitude;
+
+  /// No description provided for @holdingEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry'**
+  String get holdingEntry;
+
+  /// No description provided for @holdingDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct'**
+  String get holdingDirect;
+
+  /// No description provided for @holdingParallel.
+  ///
+  /// In en, this message translates to:
+  /// **'Parallel'**
+  String get holdingParallel;
+
+  /// No description provided for @holdingTeardrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Teardrop'**
+  String get holdingTeardrop;
+
+  /// No description provided for @holdingEntryHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'After the fix'**
+  String get holdingEntryHeading;
+
+  /// No description provided for @holdingInboundHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbound heading'**
+  String get holdingInboundHeading;
+
+  /// No description provided for @holdingOutboundHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbound heading'**
+  String get holdingOutboundHeading;
+
+  /// No description provided for @holdingOutboundTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbound time'**
+  String get holdingOutboundTime;
+
+  /// No description provided for @holdingLegTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbound leg'**
+  String get holdingLegTime;
+
+  /// No description provided for @holdingMaxIas.
+  ///
+  /// In en, this message translates to:
+  /// **'Max. IAS (ICAO)'**
+  String get holdingMaxIas;
+
+  /// No description provided for @holdingNearBoundary.
+  ///
+  /// In en, this message translates to:
+  /// **'Within 5° of a sector boundary: the neighbouring entry is also acceptable.'**
+  String get holdingNearBoundary;
+
+  /// No description provided for @holdingDiagramHint.
+  ///
+  /// In en, this message translates to:
+  /// **'North up. Blue: holding pattern; arrow and line: your arrival and entry. Enter courses and wind in the same reference (usually magnetic, as in the ATIS). Outbound: three times the inbound wind correction; time from abeam the fix.'**
+  String get holdingDiagramHint;
 }
 
 class _AppLocalizationsDelegate
